@@ -24,7 +24,8 @@ const wake = () => { if (on || !home()) return; on = true; prev = performance.no
 document.addEventListener('visibilitychange', wake); new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 const join = (e, watch) => { live.push(e); new IntersectionObserver(l => { e.seen = l[l.length - 1].isIntersecting }).observe(watch); wake() };
 /* id 是連結的 id，stay、rest 是出現與至少要消失的秒數，W、H 是畫布座標，still 是減少動態效果時的靜止畫面，make(g, a) 傳回每一秒的畫法，watch 是看得見哪一塊時才繪圖（預設為畫布本身） */
-const egg = (id, stay, rest, W, H, still, make, watch) => { const a = document.getElementById(id); if (!a) return; const cv = a.querySelector('canvas'), g = cv.getContext('2d'), paint = make(g, a);
+window.eggArt = {}; /* 研究頁的轉盤（wheel.js）借用同一批圖案 */
+const egg = (id, stay, rest, W, H, still, make, watch) => { const a = document.getElementById(id); if (!a) return; eggArt[id] = { W, H, still, make }; const cv = a.querySelector('canvas'), g = cv.getContext('2d'), paint = make(g, a);
  const draw = s => { const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth; if (!w) return; const n = Math.round(w * dpr); if (cv.width !== n) { cv.width = n; cv.height = Math.round(n * H / W) } g.setTransform(n / W, 0, 0, n / W, 0, 0); g.clearRect(0, 0, W, H); paint(s) };
  const me = { a, stay, rest, free: 0, t: 0, on: false, seen: false, hold: false, draw: () => draw(calm ? still : me.t * STAY / stay) };
  a.seek = v => { if (v >= STAY) return hide(me); if (!me.on) show(me); me.t = v * stay / STAY; draw(v) };
