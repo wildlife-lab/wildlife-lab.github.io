@@ -1,17 +1,18 @@
-/* 研究頁標題旁的轉盤：每項研究放一個和首頁彩蛋相同的圖案，圍成一圈，一直慢慢轉。
-   點圖案會捲到下面對應的那一項研究；滑鼠移到圖案上才顯示研究名稱，這時暫停不轉；
-   可拖曳、按左右鍵；用力一撥或在圖案上轉滑鼠滾輪會快速轉動，再慢慢停回原來的速度。沒有滑鼠的手機改為顯示最前面那個的名稱。順序見 ORDER，海龜與各種頭足類錯開。圖案取自 eggs.js（eggArt），烏賊、海龜改了畫法這裡會跟著變。 */
+/* 研究頁標題旁的轉盤：像從斜上方看一個星系，每項研究的圖案排在三條旋臂上，和星點一起慢慢逆時針轉。
+   點圖案會捲到下面對應的那一項研究；滑鼠移到圖案上才顯示研究名稱，這時暫停不轉，其他圖案變淡；
+   可拖曳、按左右鍵；用力一撥或在圖案上轉滑鼠滾輪會快速轉動，再慢慢回到原來的速度。沒有滑鼠的手機改為顯示最前面那個的名稱。順序見 ORDER，海龜與各種頭足類錯開。圖案取自 eggs.js（eggArt），烏賊、海龜改了畫法這裡會跟著變。 */
 (() => {
 const box = document.getElementById('wheel'); if (!box) return;
-const { calm, ez, drawTurtle, drawSquid } = filmKit, TAU = Math.PI * 2, SPEED = .15 /* 每秒轉幾格，一圈約一分鐘 */, touch = matchMedia('(hover:none)').matches;
+const { calm, ez, drawTurtle, drawSquid, drawSepia, rnd } = filmKit, TAU = Math.PI * 2, SPEED = -.15 /* 每秒轉幾格，負的是逆時針，一圈約一分鐘 */, touch = matchMedia('(hover:none)').matches;
 const ring = box.querySelector('.ring'), name = box.querySelector('.wname');
 const ORDER = ['hatchling', 'squid', 'lobe', 'monsoon', 'giant', 'pattern', 'shading', 'islands', 'diet'];
 /* 彩蛋的 id、取哪一秒的畫面（沒寫就用彩蛋的靜止畫面）、只取哪一塊 [x, y, 寬, 高]（帶沙地的圖案邊緣柔化） */
-const FROM = { hatchling: ['hatcher', 34, [12, 2, 152, 128]], shading: ['nester', 28, [30, 36, 200, 160]], diet: ['dissector'], lobe: ['grower'], pattern: ['patterner'], islands: ['islander', 36], giant: ['giant'], monsoon: ['crawler'], squid: ['squidder'] };
+const FROM = { hatchling: ['hatcher', 34, [12, 2, 152, 128]], shading: ['nester', 28, [30, 36, 200, 160]], diet: ['dissector'], lobe: ['grower'], pattern: ['patterner'], islands: ['cuttle'], giant: ['giant'], monsoon: ['crawler'], squid: ['squidder'] };
 /* 這兩個彩蛋會在頁面上游走，沒有固定的畫面，在這裡另畫一張 */
 const OWN = {
  /* 大王魷魚身體細長，斜著放、畫布也加大，才不會顯得比別的小 */ giant: { id: 'peeper', big: 1.36, W: 262, H: 178, make: g => { g.translate(131, 89); g.rotate(-.52); g.translate(-127, -60); return () => eggArt.peeper.make(g)(5.9) } },
  crawler: { W: 230, H: 120, make: g => () => { g.strokeStyle = '#b8a68c'; g.lineWidth = 2.4; g.lineCap = 'round'; for (let i = 0; i < 6; i++) { const x = 12 + i * 21; g.globalAlpha = .25 + i * .11; for (const m of [-1, 1]) { const o = m > 0 ? 10 : 0; g.beginPath(); g.moveTo(x + o, 60 + m * 30); g.quadraticCurveTo(x + o + 11, 60 + m * 27, x + o + 14, 60 + m * 15); g.stroke() } } g.globalAlpha = 1; drawTurtle(g, 176, 60, 0, 104, [.25, -.3], [-.2, .25]) } },
+ /* 視葉的研究用整隻虎斑烏賊代表 */ cuttle: { id: 'islander', W: 190, H: 120, make: g => () => drawSepia(g, 86, 60, Math.PI, 150, 1.2, 1, { skin: '#80684f', fin: '#5f5246', stripe: '#43352b', edge: '#b9ad99', pale: '#a39580' }) },
  squidder: { W: 220, H: 130, make: g => () => { for (const [x, y, z, b] of [[40, 40, 62, 1], [66, 96, 58, 2.2], [112, 58, 72, .4], [160, 98, 60, 3], [176, 34, 64, 1.7]]) drawSquid(g, x, y, .06 * Math.sin(b * 3), z, b, 1) } } };
 const rank = b => (ORDER.indexOf(b.dataset.film) + 99) % 99; /* 沒列在 ORDER 的新研究排最後 */
 const list = [...document.querySelectorAll('#rooms .watch')].sort((a, b) => rank(a) - rank(b)).map(b => { const id = b.dataset.film, [egg, at, crop] = FROM[id] || [], art = OWN[egg] || (window.eggArt || {})[egg], src = document.getElementById(art?.id || egg); if (!src || !art) return;
@@ -31,34 +32,45 @@ let pos = 0, tween = null, prev = 0, on = false, seen = false, hold = false, dra
 const mod = (v, n) => ((v % n) + n) % n;
 /* 名稱放在圖案的正下方，靠邊時不超出轉盤 */
 /* 滑鼠底下是哪一個；轉動時滑鼠不動，底下的圖案也會換 */
-const under = () => { const a = mouse && !(drag && moved) && document.elementFromPoint(...mouse)?.closest('.ring a'), e = a ? list.find(o => o.a === a) : null; if (e !== hover) { hover = e; label() } };
-const label = () => { const e = Math.abs(vel) > 1 ? null : hover || (touch ? list[mod(Math.round(pos), N)] : null); if (e !== shown) { shown = e; name.classList.toggle('on', !!e); if (e) name.innerHTML = `${e.zh}<span lang="en">${e.en}</span>` } if (e) { const m = Math.max(0, (box.clientWidth - name.offsetWidth) / 2 - (touch ? 48 : 0)); name.style.transform = `translateX(${touch ? 0 : Math.max(-m, Math.min(m, e.x)).toFixed(1)}px)` } };
-const place = () => { const RX = ring.clientWidth / 2 - ring.clientHeight * .27, RY = ring.clientHeight * .2; list.forEach((e, i) => { const a = (i - pos) / N * TAU, z = Math.cos(a), s = .42 + .58 * Math.max(0, z) ** 2.2; e.x = Math.sin(a) * RX; e.a.style.transform = `translate(-50%,-100%) translate(${e.x.toFixed(2)}px,${((z - 1) * RY).toFixed(2)}px) scale(${s.toFixed(4)})`; e.a.style.opacity = (.1 + .9 * ez((z + .35) / .95)).toFixed(3); e.a.style.pointerEvents = z < -.2 ? 'none' : ''; e.a.style.zIndex = Math.round((z + 1) * 50) }); if (mouse && !keys && Math.abs(vel) <= 1) under(); label() };
+const under = () => { const a = mouse && !(drag && moved) && document.elementFromPoint(...mouse)?.closest('.ring a'), e = a ? list.find(o => o.a === a) : null; if (e !== hover) { hover = e; still(); label() } };
+const label = () => { const e = Math.abs(vel) > 1 ? null : hover || (touch ? list[mod(Math.round(pos), N)] : null); if (e !== shown) { shown = e; name.classList.toggle('on', !!e); ring.classList.toggle('pick', !!e && !touch); list.forEach(o => o.a.classList.toggle('hit', o === e)); if (e) name.innerHTML = `${e.zh}<span lang="en">${e.en}</span>` }
+ if (e && !touch) { const m = Math.max(0, (box.clientWidth - name.offsetWidth) / 2); name.style.transform = `translate(${Math.max(-m, Math.min(m, e.x)).toFixed(1)}px,${(e.y + e.s * e.cv.offsetHeight * (e.art.big || 1) / 2 - ring.clientHeight - 6).toFixed(1)}px)` } };
+/* 星系：三條旋臂，愈靠外愈落後，所以看起來是逆時針在轉。圖案就排在旋臂上（ARM 是離中心的遠近） */
+const ARM = [1, .8, .6], curl = r => (1 - r) * TAU * 5 / 9, sky = document.createElement('canvas'), haze = document.createElement('canvas'), stars = []; sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); ring.prepend(sky); let tint = '', ink = '', soft = 1, sg = sky.getContext('2d');
+{ const q = rnd(41), bell = () => q() + q() + q() - 1.5; for (let i = 0; i < 900; i++) { const arm = i % 5 < 4, r = arm ? .08 + 1.02 * q() ** .8 : 1.1 * Math.sqrt(q()), a = arm ? (i % 3) * TAU / 3 + curl(r) + bell() * .34 : q() * TAU, R = r + bell() * .05; stars.push([Math.sin(a) * R, Math.cos(a) * R, .7 + 1.3 * q() ** 4, (.35 + .65 * q()) * (arm ? 1 : .55) * Math.min(1, 1.7 - 1.2 * r), q() < .3]) } }
+const night = () => { const css = getComputedStyle(document.documentElement), k = Math.min(devicePixelRatio || 1, 2); tint = css.getPropertyValue('--mark').trim(); ink = css.getPropertyValue('--ink').trim(); soft = document.documentElement.dataset.look === 'light' ? .75 : 1; sky.width = ring.clientWidth * k; sky.height = ring.clientHeight * k;
+ /* 旋臂的薄霧先從正上方畫好一張，轉動時只要轉這一張 */ haze.width = haze.height = 320; const h = haze.getContext('2d'), puff = (x, y, r, al) => { const f = h.createRadialGradient(x, y, 0, x, y, r); f.addColorStop(0, tint); f.addColorStop(1, 'transparent'); h.globalAlpha = al * soft; h.fillStyle = f; h.fillRect(x - r, y - r, 2 * r, 2 * r) };
+ for (let i = 0; i < 3; i++) for (let r = .1; r < 1.02; r += .025) { const a = i * TAU / 3 + curl(r); puff(160 + Math.sin(a) * r * 132, 160 + Math.cos(a) * r * 132, 12 + 16 * r, .095 * (1.3 - r)) } puff(160, 160, 62, .3); puff(160, 160, 26, .42) };
+const size = () => { const w = ring.clientWidth, h = ring.clientHeight; return [w / 2 - h * .23, h * .31, h * .49] };
+const place = () => { const [RX, RY, CY] = size(), w = pos / N * TAU, k = sky.width / ring.clientWidth, c = Math.cos(w), n = Math.sin(w);
+ sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, sky.width, sky.height); sg.setTransform(k * RX / 132, 0, 0, k * RY / 132, sky.width / 2, k * CY); sg.rotate(w); sg.globalAlpha = 1; sg.drawImage(haze, -160, -160); sg.setTransform(k, 0, 0, k, sky.width / 2, k * CY);
+ for (const [x, y, r, al, warm] of stars) { sg.globalAlpha = al * soft; sg.fillStyle = warm ? tint : ink; sg.fillRect((x * c - y * n) * RX - r / 2, (x * n + y * c) * RY - r / 2, r, r) }
+ list.forEach((e, i) => { const a = (i - pos) / N * TAU, r = ARM[i % 3], z = Math.cos(a) * r; e.s = .6 + .24 * z; e.x = Math.sin(a) * r * RX; e.y = CY + z * RY; e.a.style.transform = `translate(-50%,-50%) translate(${e.x.toFixed(2)}px,${e.y.toFixed(2)}px) scale(${e.s.toFixed(4)})`; e.a.style.opacity = (.42 + .58 * ez((z + .8) / 1.1)).toFixed(3); e.a.style.zIndex = Math.round((z + 1) * 50) }); if (mouse && !keys && Math.abs(vel) <= 1) under(); label() };
 const turn = d => { vel = 0; const to = Math.round(tween ? tween.to : pos) + d; if (calm) { pos = to; place() } else { tween = { from: pos, to, t: 0 }; wake() } };
 const tick = n => { if (!seen || document.hidden) { on = false; return } const d = Math.min(.1, (n - prev) / 1000); prev = n;
  if (drag && moved) place(); else if (tween) { tween.t += d / .9; pos = tween.from + (tween.to - tween.from) * ez(tween.t); if (tween.t >= 1) { pos = tween.to; tween = null } place() } else { const v = vel + (hold ? 0 : SPEED); if (vel) { vel *= Math.exp(-d / .9); if (Math.abs(vel) < .05) vel = 0 } if (v) { pos += v * d; place() } }
  requestAnimationFrame(tick) };
 const wake = () => { if (on || calm || !seen || document.hidden) return; on = true; prev = performance.now(); requestAnimationFrame(tick) };
 /* 轉到第 i 個，走比較近的那一邊 */ const go = i => turn(Math.round(mod(i - Math.round(pos) + N / 2, N) - N / 2));
-box.querySelector('.wprev').onclick = () => turn(-1); box.querySelector('.wnext').onclick = () => turn(1);
-box.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (!d) return; e.preventDefault(); turn(d); if (list.some(o => o.a === document.activeElement)) list[mod(Math.round(tween ? tween.to : pos), N)].a.focus({ preventScroll: true }) });
-/* 滑鼠在轉盤上、或用鍵盤選到圖案時暫停 */
-let keys = false, mouse = null; const still = () => { hold = keys || !!mouse };
-box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse = [e.clientX, e.clientY]; still(); if (!keys) under() }); box.addEventListener('pointerleave', () => { mouse = null; still(); if (!keys) { hover = null; label() } });
+box.querySelector('.wprev').onclick = () => turn(1); box.querySelector('.wnext').onclick = () => turn(-1);
+box.addEventListener('keydown', e => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!d) return; e.preventDefault(); turn(d); if (list.some(o => o.a === document.activeElement)) list[mod(Math.round(tween ? tween.to : pos), N)].a.focus({ preventScroll: true }) });
+/* 滑鼠在圖案上、或用鍵盤選到圖案時暫停 */
+let keys = false, mouse = null; const still = () => { hold = keys || !!(mouse && hover) };
+box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse = [e.clientX, e.clientY]; still(); if (!keys) under() }); box.addEventListener('pointerleave', () => { mouse = null; if (!keys) { hover = null; label() } still() });
 box.addEventListener('focusin', e => { keys = e.target.matches('.ring a:focus-visible'); still() }); box.addEventListener('focusout', () => { keys = false; still() });
-ring.addEventListener('pointerdown', e => { moved = false; if (e.button) return; vel = 0; drag = { x: e.clientX, pos, id: e.pointerId, log: [[e.timeStamp, pos]] } });
-addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const d = e.clientX - drag.x; if (!moved && Math.abs(d) < 6) return; if (!moved) { moved = true; tween = null; ring.setPointerCapture(e.pointerId); ring.classList.add('drag') } pos = drag.pos - d / ring.clientWidth * N * .45; drag.log.push([e.timeStamp, pos]); while (e.timeStamp - drag.log[0][0] > 90) drag.log.shift(); if (calm) place(); else wake() });
+ring.addEventListener('pointerdown', e => { moved = false; if (e.button) return; vel = 0; drag = { x: e.clientX, pos, id: e.pointerId, log: [[e.timeStamp, pos]], /* 抓住後半圈時方向相反 */ far: e.clientY < ring.getBoundingClientRect().top + size()[2] ? -1 : 1 } });
+addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const d = e.clientX - drag.x; if (!moved && Math.abs(d) < 6) return; if (!moved) { moved = true; tween = null; ring.setPointerCapture(e.pointerId); ring.classList.add('drag') } pos = drag.pos - drag.far * d / ring.clientWidth * N * .45; drag.log.push([e.timeStamp, pos]); while (e.timeStamp - drag.log[0][0] > 90) drag.log.shift(); if (calm) place(); else wake() });
 const drop = e => { if (!drag || e.pointerId !== drag.id) return; const [t, q] = drag.log[0] || [0, pos], dt = e.timeStamp - t; /* 放開前最後 0.09 秒的速度就是撥動的力道 */ if (moved && !calm && drag.log.length > 1 && dt > 0 && dt < 160) vel = Math.max(-FAST, Math.min(FAST, (pos - q) / dt * 1000 * 1.3)); drag = null; ring.classList.remove('drag'); if (moved) { setTimeout(() => moved = false) } };
 /* 滾輪：滑鼠在轉盤上移動過才接手；捲動頁面途中剛好經過轉盤時，照常捲動頁面 */
 let last = 0; addEventListener('wheel', e => { if (!ring.contains(e.target)) { last = e.timeStamp; aim = 0 } else if (!aim) last = e.timeStamp }, { passive: true, capture: true });
 ring.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.movementX || e.movementY)) aim = 1 }); ring.addEventListener('pointerleave', () => aim = 0);
-ring.addEventListener('wheel', e => { if (calm || e.ctrlKey || !aim || e.timeStamp - last < 250) return; e.preventDefault(); const k = e.deltaMode ? 33 : 1, d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * k; tween = null; vel = Math.max(-FAST, Math.min(FAST, vel + d / 100 * 1.8)); wake() }, { passive: false });
+ring.addEventListener('wheel', e => { if (calm || e.ctrlKey || !aim || e.timeStamp - last < 250) return; e.preventDefault(); const k = e.deltaMode ? 33 : 1, d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * k; tween = null; vel = Math.max(-FAST, Math.min(FAST, vel - d / 100 * 1.8)); wake() }, { passive: false });
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 list.forEach((e, i) => {
  e.a.addEventListener('focus', () => { if (e.a.matches(':focus-visible')) { hover = e; go(i) } }); e.a.addEventListener('blur', () => { hover = null; label() });
  /* 只捲到那一項研究，不自動播放動畫；網址不變，免得觸發首頁彩蛋那種直接播放 */
  e.a.addEventListener('click', o => { o.preventDefault(); if (moved) return; e.row.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) }) });
-const fit = () => { if (paint()) place() };
+const fit = () => { if (paint()) { night(); place() } };
 new ResizeObserver(fit).observe(ring); new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-look'] });
 new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; wake() }).observe(ring); document.addEventListener('visibilitychange', wake);
 })();
