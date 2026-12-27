@@ -110,7 +110,7 @@ const TIDE = { to: -1.6, on: .8, say: ['大潮來了，海水淹過卵窩，巢�
 /* 胚胎代謝熱：孵化過半後開始升溫，第 50 天左右最高，孵化前回落。met 是第 40、50、60 天的調整，由圖 3d 的後期巢溫扣掉晴天的累積升溫得到；論文裡三種地點孵化前都會降溫，所以最後一個可以是負的 */
 const metab = s => { const u = Math.min(1, (s.run || 0) / INC) * 6, m = [0, 0, 0, 0, ...s.met, 0], i = Math.min(5, Math.floor(u)), k = u - i; return m[i] + (m[i + 1] - m[i]) * k * k * (3 - 2 * k) };
 const base = s => (s.off || 0) + s.c[0] + (s.up || 0) + (s.sun || 0) + metab(s) /* 只有晴天、陰天與代謝熱時的巢溫，不含大雨、高溫事件、大潮與灑水 */;
-const HATCH = 20, LAY = 1.2, INC = 26 /* 孵化過程的秒數：18 太快、36 太慢 */, RUN = 4, FEM = '#dba393', MALE = '#86b4c0';
+const HATCH = 20, LAY = 1.2, INC = 21 /* 孵化過程的秒數：18 太快、26 和 36 太慢 */, RUN = 4, FEM = '#dba393', MALE = '#86b4c0';
 let g = $('nest-cv').getContext('2d'); const cv = $('nest-cv'), box = $('nest-box'), grip = $('nest-grip'), say = $('nest-say'), waterB = $('nest-water'), pauseB = $('nest-pause'), endBox = $('nest-end'), gc = $('nest-graph'), gg = gc.getContext('2d');
 const her = { x: .5, y: .86, a: -PI / 2, gait: 0, to: null, site: -1, drag: false, al: 1 }, marks = []; let W = 0, H = 0, t = 0, day = 0, gray = 0 /* 陰天 */, night = 1 /* 選巢位、產卵和稚龜入海都在晚上；孵化期間以白天代表每一天 */, wet = 0, heat = 0, tide = 0 /* 畫面上的水位 */, phase = Math.random() * 29.53 /* 農曆日期 */, walked = 0, foot = 1, moved = false, bg = null, near = -1, act = -1 /* 正在孵化的地點 */;
 const tell = (zh, e) => say.innerHTML = `<p>${zh}</p><p lang="en">${e}</p>`;
