@@ -214,7 +214,7 @@ dialog button{display:block;margin:0 0 10px auto;font:400 16px/1.4 var(--serif);
  .crawler:hover,.crawler:focus-visible,.crawler:hover *,.crawler:focus-visible *{animation-play-state:paused}
  .watch path{transition:transform .45s ease}
  .peek{transition:opacity .25s}.egg canvas{transition:opacity 1s}
- .track a{overflow:hidden}video,.film,button:has(video){-webkit-touch-callout:none}.track img{transition:transform 0s 1.2s}.track .now img{transform:scale(1.09);transition:transform 11s linear}
+ .track a{overflow:hidden}img,video,canvas,.film,:is(a,button):has(img,video){-webkit-touch-callout:none}.track img{transition:transform 0s 1.2s}.track .now img{transform:scale(1.09);transition:transform 11s linear}
  .hero .up{animation:up .9s .25s cubic-bezier(.2,.7,.2,1) both}.hero .up+.up{animation-delay:.45s}
  .js .rv{opacity:0;transform:translateY(26px)}
  .js .rv.seen{opacity:1;transform:none;transition:opacity .8s var(--d,0s),transform .8s var(--d,0s) cubic-bezier(.2,.7,.2,1)}
@@ -424,8 +424,9 @@ g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(o.c,Math.round(m.e+x*k)-o.l,Mat
 <dialog id="zoom" aria-label="放大照片"><button id="shut">關閉 <span lang="en">Close</span></button><figure><img id="zimg" alt=""><video id="zvid" controls controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback muted loop playsinline hidden></video><figcaption id="zcap"></figcaption></figure></dialog>
 
 <script>
-/* 影片與動畫不提供下載：播放器不放下載鈕，也不出現右鍵（手機長按）選單 */
-document.addEventListener('contextmenu',e=>{if(e.target.closest('video,.film,#game-nest,#game-dress')||e.target.closest('button')?.querySelector('video'))e.preventDefault()});
+/* 照片、影片與動畫不提供下載：播放器不放下載鈕，圖上不出現右鍵（手機長按）選單，也不能把照片拖出去 */
+{const media=e=>e.target.closest('img,video,canvas,.hero,.film,#zoom figure')||e.target.closest('a,button')?.querySelector('img,video');
+document.addEventListener('contextmenu',e=>{if(media(e))e.preventDefault()});document.addEventListener('dragstart',e=>{if(media(e))e.preventDefault()})}
 /* 預覽環境擋下地圖時，改顯示說明文字 */
 document.addEventListener('securitypolicyviolation',e=>{if(/^(frame|child|default)-src/.test(e.effectiveDirective))document.getElementById('map').classList.add('off')});
 {
