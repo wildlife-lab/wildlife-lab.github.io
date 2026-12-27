@@ -1,0 +1,10 @@
+Copyright (c) 2022, Wang, Li-Yu & Liu, Wei-Chen.
+
+xing-used.woff2 and xing-rest.woff2 are renamed subsets of the original font; the character U+7481 was added, composed from its strokes.
+
+The Chenyuluoyan-Thin font is written by Liu, Wei-Chen, created by Wang, Li-Yu, with Reserved Font Names '辰宇落雁' and 'Chenyuluoyan'. under SIL Open Font License, Version 1.1.
+
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+In xing-used.woff2 the character U+9F9C was redrawn from new strokes to match the rest of the font.
