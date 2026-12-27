@@ -228,8 +228,8 @@ dialog button{display:block;margin:0 0 10px auto;font:400 16px/1.4 var(--serif);
 /* ── 亮色配色 ──
    和暗色版同一組色相，只是反過來：底是暖白，字是墨色，黛青、暗褐、苔綠調成淡色，線條與連結是深一點的沙色。
    照片輪播、放大的照片、研究動畫與沙灘遊戲的畫面，兩種配色都維持原樣（文字疊在深色畫面上） */
-/* 配色開關：在選單列最右邊，跟著選單固定在上方 */nav{display:flex;align-items:center;justify-content:center}nav ul{flex:0 1 980px;margin:0}.look{position:absolute;left:calc(50% + 520px);top:0;bottom:0;display:flex;align-items:center;gap:12px;min-height:44px;padding:0 6px;background:none;border:0;color:var(--soft);cursor:pointer}.look svg{width:25px;height:25px;flex:none;box-sizing:content-box;padding-bottom:5px;border-bottom:2px solid transparent;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}.look:hover svg{opacity:1}/* 目前的配色較亮、有底線 */.look .moon,[data-look=light] .look .sun{opacity:1;color:var(--ink);border-color:var(--mark)}[data-look=light] .look .moon{color:var(--soft);border-color:transparent;opacity:.8}
-@media(max-width:1279px){nav ul{flex:1 1 0}.look{position:static;margin:0 20px 0 14px}}@media(max-width:800px){.look{gap:5px;min-height:44px;margin:0 5px 0 2px;padding:0 2px}.look svg{width:19px;height:19px;padding-bottom:4px}}
+/* 配色開關：在選單列最右邊，跟著選單固定在上方 */nav{display:flex;align-items:center;justify-content:center}nav ul{flex:0 1 980px;margin:0}.look{position:absolute;left:calc(50% + 520px);top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:44px;min-height:44px;padding:0 6px;background:none;border:0;color:var(--soft);cursor:pointer}.look svg{width:22px;height:22px;flex:none;box-sizing:content-box;padding-left:7px;border-left:2px solid transparent;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}.look:hover svg{opacity:1}/* 目前的配色較亮、左側有短線 */.look .moon,[data-look=light] .look .sun{opacity:1;color:var(--ink);border-color:var(--mark)}[data-look=light] .look .moon{color:var(--soft);border-color:transparent;opacity:.8}
+@media(max-width:1279px){nav ul{flex:1 1 0}.look{position:static;margin:0 20px 0 14px}}@media(max-width:800px){.look{gap:5px;min-width:34px;margin:0 4px 0 2px;padding:0 2px}.look svg{width:19px;height:19px;padding-left:5px}}
 :root[data-look=light]{color-scheme:light;--wall:#f4f1ea;--room:#ebe7dd;--ink:#2b2c2a;--soft:#5d5a52;--line:#d0cabc;--mark:#7d6743;--deep:#e2ddd0;--panel:#e8e3d7;--turtle:#d2dcde;--squid:#e2d7ca;--moss:#d7dece}
 [data-look=light] :is(.hero,.film,dialog,.stage){--ink:#e6e2d9;--soft:#afaca4;--line:#373b3e;--mark:#b8a68c;--c:#22333b;color:var(--ink)}
 [data-look=light] .theme{--soft:#55524a;--line:rgb(43 44 42/.2);--mark:#725d3b}
@@ -263,7 +263,7 @@ g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(o.c,Math.round(m.e+x*k)-o.l,Mat
  <li><a href="#research">研究<br><span lang="en">Research</span></a></li>
  <li><a href="#publications">著作<br><span lang="en">Publications</span></a></li>
  <li><a href="#join">加入與聯絡<br><span lang="en">Join &amp; Contact</span></a></li>
-</ul><button type="button" class="look"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2.700M12 18.800v2.700M2.500 12h2.700M18.800 12h2.700M5.300 5.300l1.900 1.900M16.800 16.800l1.900 1.900M5.300 18.700l1.900-1.900M16.800 7.200l1.900-1.900"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.600A8.500 8.500 0 0 1 9.400 4 8.500 8.500 0 1 0 20 14.600Z"/></svg></button></nav>
+</ul><button type="button" class="look"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.600A8.500 8.500 0 0 1 9.400 4 8.500 8.500 0 1 0 20 14.600Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.500v2.700M12 18.800v2.700M2.500 12h2.700M18.800 12h2.700M5.300 5.300l1.900 1.900M16.800 16.800l1.900 1.900M5.300 18.700l1.900-1.900M16.800 7.200l1.900-1.900"/></svg></button></nav>
 
 <main>
 <!-- ═════ 首頁 Home ═════ -->
@@ -638,7 +638,7 @@ const go=()=>{const h=location.hash.slice(1).replace(/^pi$/,'people'),room=rooms
  /* 換頁時已在畫面內的內容直接顯示，只有往下捲動才播揭示動畫 */
  document.querySelectorAll('section.on .rv:not(.seen),section.on .rp:not(.seen)').forEach(e=>{const b=e.getBoundingClientRect();if(b.top<innerHeight&&b.bottom>0)e.classList.add('seen','still')})};
 /* 配色：暗色為預設，選擇記在訪客自己的瀏覽器裡（瀏覽器不允許時，只在這次瀏覽有效） */
-/* 配色切換：太陽是亮色、月亮是暗色，目前的那個較亮、有底線 */{const b=document.querySelector('.look'),root=document.documentElement,show=()=>{const l=root.dataset.look==='light';b.title=l?'切換為暗色 Switch to dark':'切換為亮色 Switch to light';b.setAttribute('aria-label',b.title)};show();
+/* 配色切換：太陽是亮色、月亮是暗色，目前的那個較亮、左側有短線 */{const b=document.querySelector('.look'),root=document.documentElement,show=()=>{const l=root.dataset.look==='light';b.title=l?'切換為暗色 Switch to dark':'切換為亮色 Switch to light';b.setAttribute('aria-label',b.title)};show();
  b.onclick=()=>{const v=root.dataset.look==='light'?'dark':'light';if(v==='light')root.dataset.look=v;else delete root.dataset.look;try{localStorage.setItem('look',v)}catch(e){}show();dispatchEvent(new Event('resize'))/* 讓靜止的畫布重畫 */}}
 /* 小海龜：每秒約 16px，每 1.4 秒一步；提示靠近畫面邊緣時往內移，不會被切掉 */
 const cw=$('crawler'),pace=()=>cw.style.setProperty('--run',(innerWidth+300)/16+'s');pace();addEventListener('resize',pace);
