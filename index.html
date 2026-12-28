@@ -236,18 +236,22 @@ dialog button{display:block;margin:0 0 10px auto;font:400 16px/1.4 var(--serif);
    照片輪播、放大的照片、研究動畫與沙灘遊戲的畫面，兩種配色都維持原樣（文字疊在深色畫面上） */
 /* 配色開關：在選單列最右邊，跟著選單固定在上方 */nav{display:flex;align-items:center;justify-content:center}nav ul{flex:0 1 980px;margin:0}.look{position:absolute;right:14px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:44px;min-height:44px;align-items:flex-end;padding:0;background:none;border:0;color:var(--soft);cursor:pointer}.look svg{width:22px;height:22px;flex:none;box-sizing:content-box;padding-left:7px;border-left:2px solid transparent;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.75}.look:hover svg{opacity:1}/* 目前的配色較亮、左側有短線 */.look .moon,[data-look=light] .look .sun{opacity:1;color:var(--ink);border-color:var(--mark)}[data-look=light] .look .moon{color:var(--soft);border-color:transparent;opacity:.8}
 @media(max-width:1109px){nav ul{flex:1 1 0}.look{position:static;margin:0 12px 0 4px}}@media(max-width:800px){.look{gap:5px;min-width:34px;margin:0 4px 0 2px;padding:0 2px}.look svg{width:19px;height:19px;padding-left:5px}}
-:root[data-look=light]{--bold:.32px;color-scheme:light;--wall:#f4f1ea;--room:#ebe7dd;--ink:#2b2c2a;--soft:#5d5a52;--line:#d0cabc;--mark:#7d6743;--deep:#e2ddd0;--panel:#e8e3d7;--turtle:#d2dcde;--squid:#e2d7ca;--moss:#d7dece}
+:root[data-look=light]{--bold:.32px;color-scheme:light;--wall:#f2ead9;--room:#eae0ca;--ink:#2e2820;--soft:#5c5141;--line:#cdbf9f;--mark:#7a5c32;--deep:#e0d3b8;--panel:#e8dcc4;--turtle:#d3d8cd;--squid:#e4d2b9;--moss:#d8dabd}
+/* 舊紙的質感：皺褶與紙紋疊在底色上，左右邊緣稍微泛黃；底紋由 lab-website-source/make-paper.py 產生，只有亮色版會下載 */
+[data-look=light] :is(body,.room,.theme,footer){background-image:linear-gradient(90deg,rgb(120 84 36/.1),transparent 5%,transparent 95%,rgb(120 84 36/.1)),url(img/paper-fold.webp),url(img/paper-grain.webp);background-size:auto,1100px,440px}
+[data-look=light] :is(nav,.jump,.draft,.tiles h3,.peek,.map,.pcards button,.duo,.kinds li,#nest-graph){background-image:url(img/paper-grain.webp);background-size:440px}
+[data-look=light] nav{border-bottom:3px double #b39f78}
 [data-look=light] :is(.hero,.film,dialog,.stage){--ink:#e6e2d9;--soft:#afaca4;--line:#373b3e;--mark:#b8a68c;--c:#22333b;color:var(--ink);--bold:.2px;-webkit-text-stroke:var(--bold)}
-[data-look=light] .theme{--soft:#55524a;--line:rgb(43 44 42/.2);--mark:#725d3b}
-[data-look=light] :is(.tiles h3,.peek) [lang=en]{color:#55524a}
+[data-look=light] .theme{--soft:#544a3b;--line:rgb(70 52 24/.24);--mark:#6e522b}
+[data-look=light] :is(.tiles h3,.peek) [lang=en]{color:#544a3b}
 [data-look=light] .logo [fill="#b8a68c"]{fill:#8a7350}[data-look=light] .logo [fill="#e6e2d9"]{fill:var(--ink)}
-[data-look=light] .ring.pick a:not(.hit) canvas{opacity:.45}[data-look=light] .tiles rect{fill:#c6cfbc}[data-look=light] .tiles svg [fill="#c9b99f"]{fill:#6f6146}[data-look=light] .tiles svg [stroke="#c9b99f"]{stroke:#6f6146}
+[data-look=light] .ring.pick a:not(.hit) canvas{opacity:.45}[data-look=light] .tiles rect{fill:#cbccb1}[data-look=light] .tiles svg [fill="#c9b99f"]{fill:#6f6146}[data-look=light] .tiles svg [stroke="#c9b99f"]{stroke:#6f6146}
 [data-look=light] :is(.steps,.trail){filter:brightness(.6)}
-[data-look=light] :is(.plate,.pi,.tiles) img,[data-look=light] .plate video{filter:saturate(.85)}[data-look=light] :is(.plate:hover,.plate:focus-visible,.tiles a:hover,.tiles a:focus-visible) :is(img,video){filter:none}
+[data-look=light] :is(.plate,.pi,.tiles) img,[data-look=light] .plate video{filter:saturate(.82) sepia(.14)}[data-look=light] :is(.plate:hover,.plate:focus-visible,.tiles a:hover,.tiles a:focus-visible) :is(img,video){filter:none}
 [data-look=light] .limb{fill:#98a1a2;stroke:#434d51}[data-look=light] .shell{fill:#b4bcba;stroke:#434d51}[data-look=light] .scute{stroke:#6d787b}
 [data-look=light] .scale .b{fill:#bac1be;stroke:#434d51}[data-look=light] .scale .s{fill:#a5aeac}[data-look=light] .scale .scute{fill:none;stroke:#6d787b}[data-look=light] .scale .e{fill:#434d51}[data-look=light] .scale .h{fill:#dcd7cb;stroke:#7e7b72}[data-look=light] .scale .g{stroke:#7e7b72}
 [data-look=light] .kinds :is(button:disabled,button:disabled [lang]){color:#77746b}[data-look=light] .kinds [aria-pressed=true]{outline-color:#7d6743}[data-look=light] .pbar button:disabled{color:#77746b}[data-look=light] .pshut,[data-look=light] .pbar button,[data-look=light] .pbar label{border-color:#a39a87}
-[data-look=light] #nest-end{--ink:#2b2c2a;--soft:#5d5a52;--line:#cbc4b5;--mark:#7d6743;color:var(--ink);background:rgb(243 240 232/.95)}[data-look=light] :is(#nest-end .keyt,#nest-result .site){color:#80560f}[data-look=light] #nest-end .none{color:#6b685f}[data-look=light] #nest-end i.f{background:#b8604c}[data-look=light] #nest-end i.m{background:#3f7f91}[data-look=light] .kids .f{fill:#b8604c}[data-look=light] .kids .m{fill:#3f7f91}
+[data-look=light] #nest-end{--ink:#2e2820;--soft:#5c5141;--line:#cdbf9f;--mark:#7a5c32;color:var(--ink);background:rgb(242 234 217/.96)}[data-look=light] :is(#nest-end .keyt,#nest-result .site){color:#80560f}[data-look=light] #nest-end .none{color:#6b685f}[data-look=light] #nest-end i.f{background:#b8604c}[data-look=light] #nest-end i.m{background:#3f7f91}[data-look=light] .kids .f{fill:#b8604c}[data-look=light] .kids .m{fill:#3f7f91}
 @media print{.js .rv,.js .rp figcaption{opacity:1!important;transform:none!important}.js .rp .plate,.js .tiles .rp{clip-path:none!important}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
