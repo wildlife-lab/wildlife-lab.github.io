@@ -1,9 +1,9 @@
 /* 研究頁標題旁的轉盤：像一個球狀的星系，每項研究的圖案沿著橢圓形的軌道慢慢逆時針轉，轉到後面就消失；每個圖案周圍有一小團跟著走的星點。
    點圖案會捲到下面對應的那一項研究；滑鼠移到圖案上才顯示研究名稱，這時暫停不轉，其他圖案變淡；
-   可拖曳，選到圖案時也可按鍵盤左右鍵；用力一撥或在圖案上轉滑鼠滾輪會快速轉動，再慢慢回到原來的速度。沒有滑鼠的手機改為顯示最前面那個的名稱。順序見 ORDER，海龜與各種頭足類錯開。圖案取自 eggs.js（eggArt），烏賊、海龜改了畫法這裡會跟著變。 */
+   可拖曳，選到圖案時也可按鍵盤左右鍵；用力一撥或在圖案上轉滑鼠滾輪會快速轉動，再慢慢回到原來的速度。用手指點時，點一下暫停並顯示名稱，再點一下圖案或名稱才捲到那項研究；平常不顯示文字。順序見 ORDER，海龜與各種頭足類錯開。圖案取自 eggs.js（eggArt），烏賊、海龜改了畫法這裡會跟著變。 */
 (() => {
 const box = document.getElementById('wheel'); if (!box) return;
-const { calm, ez, drawTurtle, drawSquid, drawSepia, rnd } = filmKit, TAU = Math.PI * 2, SPEED = -.15 /* 每秒轉幾格，負的是逆時針，一圈約一分鐘 */, touch = matchMedia('(hover:none)').matches;
+const { calm, ez, drawTurtle, drawSquid, drawSepia, rnd } = filmKit, TAU = Math.PI * 2, SPEED = -.15 /* 每秒轉幾格，負的是逆時針，一圈約一分鐘 */;
 const ring = box.querySelector('.ring'), name = box.querySelector('.wname');
 const ORDER = ['hatchling', 'squid', 'lobe', 'monsoon', 'giant', 'pattern', 'shading', 'islands', 'diet'];
 /* 彩蛋的 id、取哪一秒的畫面（沒寫就用彩蛋的靜止畫面）、只取哪一塊 [x, y, 寬, 高]（帶沙地的圖案邊緣柔化） */
@@ -36,8 +36,8 @@ const mod = (v, n) => ((v % n) + n) % n;
 /* 名稱放在圖案的正下方，靠邊時不超出轉盤 */
 /* 滑鼠底下是哪一個；轉動時滑鼠不動，底下的圖案也會換 */
 const under = () => { const a = mouse && !(drag && moved) && document.elementFromPoint(...mouse)?.closest('.ring a'), e = a ? list.find(o => o.a === a) : null; if (e !== hover) { hover = e; still(); label() } };
-const label = () => { const e = Math.abs(vel) > 1 ? null : hover || (touch ? list[mod(Math.round(pos), N)] : null); if (e !== shown) { shown = e; name.classList.toggle('on', !!e); ring.classList.toggle('pick', !!e && !touch); list.forEach(o => o.a.classList.toggle('hit', o === e)); if (e) name.innerHTML = `${e.zh}<span lang="en">${e.en}</span>`; if (!on || hold) requestAnimationFrame(place) }
- if (e && !touch) { const m = Math.max(0, (box.clientWidth - name.offsetWidth) / 2); name.style.transform = `translate(${Math.max(-m, Math.min(m, e.x)).toFixed(1)}px,${(e.y + e.s * e.cv.offsetHeight / 2 - ring.clientHeight + 4).toFixed(1)}px)` } };
+const label = () => { const e = Math.abs(vel) > 1 ? null : hover; if (e !== shown) { shown = e; name.classList.toggle('on', !!e); ring.classList.toggle('pick', !!e); list.forEach(o => o.a.classList.toggle('hit', o === e)); if (e) name.innerHTML = `${e.zh}<span lang="en">${e.en}</span>`; if (!on || hold) requestAnimationFrame(place) }
+ if (e) { const m = Math.max(0, (box.clientWidth - name.offsetWidth) / 2); name.style.transform = `translate(${Math.max(-m, Math.min(m, e.x)).toFixed(1)}px,${(e.y + e.s * e.cv.offsetHeight / 2 - (name.parentNode.offsetTop - ring.offsetTop) + 4).toFixed(1)}px)` } };
 /* 星系：stars 是散在整個球裡的星點 [x, 高, z]，愈靠中心愈密；cloud 是每個圖案周圍的一小團 [角度, 遠近, 上下] */
 const sky = document.createElement('canvas'), glow = document.createElement('canvas'), stars = []; sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true'); ring.prepend(sky); let tint = '', ink = '', light = false, sg = sky.getContext('2d');
 { const q = rnd(41), bell = () => (q() + q() + q() - 1.5) / 1.5, dot = () => [.8 + 1.5 * q() ** 3, .35 + .65 * q(), q() < .35]; for (let i = 0; i < 420; i++) { const u = 2 * q() - 1, a = q() * TAU, R = 1.08 * q() ** .62, f = Math.sqrt(1 - u * u) * R; stars.push([Math.sin(a) * f, u * R, Math.cos(a) * f, ...dot()]) } for (const e of list) { e.cloud = []; for (let i = 0; i < 120; i++) e.cloud.push([q() * TAU, .55 + .75 * q() ** 1.5, bell() * .14, ...dot()]) } }
@@ -50,7 +50,7 @@ const place = () => { const [RX, RY, CY] = size(), w = pos / N * TAU, k = sky.wi
  sg.setTransform(1, 0, 0, 1, 0, 0); sg.clearRect(0, 0, sky.width, sky.height); sg.setTransform(k, 0, 0, k, sky.width / 2, k * CY);
  halo(0, 0, H * 1.5, H, .34); for (const [x, y, z, r, al, warm] of stars) { const Z = z * c + x * n; star((x * c - z * n) * RX, y * H + Z * RY, r, al * (.42 + .34 * Z), warm) }
  list.forEach((e, i) => { const a = (i - pos) / N * TAU, z = Math.cos(a), see = ez((z + .3) / .6); e.s = .5 + .45 * Math.max(0, z); e.x = Math.sin(a) * RX; e.y = CY + z * RY; e.a.style.transform = `translate(-50%,-50%) translate(${e.x.toFixed(2)}px,${e.y.toFixed(2)}px) scale(${e.s.toFixed(4)})`; e.a.style.opacity = see.toFixed(3); e.a.style.visibility = see > .01 || keys ? '' : 'hidden'; e.a.style.pointerEvents = see < .3 ? 'none' : ''; e.a.style.zIndex = Math.round((z + 1) * 50);
-  /* 圖案周圍的一小團星點，自己也慢慢逆時針轉 */ if (see > .01) { const W = base * e.s * .62, y = e.y - CY, dim = shown && !touch && shown !== e ? .35 : 1; halo(e.x, y, W * 1.08, W * .72, .55 * see * dim); for (const [b, d, v, r, al, warm] of e.cloud) { const t = b - w * 2.5; star(e.x + Math.sin(t) * d * W, y + Math.cos(t) * d * W * .5 + v * W, r, al * see * dim * Math.min(1, 1.85 - d), warm) } } }); if (mouse && !keys && Math.abs(vel) <= 1) under(); label() };
+  /* 圖案周圍的一小團星點，自己也慢慢逆時針轉 */ if (see > .01) { const W = base * e.s * .62, y = e.y - CY, dim = shown && shown !== e ? .35 : 1; halo(e.x, y, W * 1.08, W * .72, .55 * see * dim); for (const [b, d, v, r, al, warm] of e.cloud) { const t = b - w * 2.5; star(e.x + Math.sin(t) * d * W, y + Math.cos(t) * d * W * .5 + v * W, r, al * see * dim * Math.min(1, 1.85 - d), warm) } } }); if (mouse && !keys && Math.abs(vel) <= 1) under(); label() };
 const turn = d => { vel = 0; const to = Math.round(tween ? tween.to : pos) + d; if (calm) { pos = to; place() } else { tween = { from: pos, to, t: 0 }; wake() } };
 const tick = n => { if (!seen || document.hidden) { on = false; return } const d = Math.min(.1, (n - prev) / 1000); prev = n;
  if (drag && moved) place(); else if (tween) { tween.t += d / .9; pos = tween.from + (tween.to - tween.from) * ez(tween.t); if (tween.t >= 1) { pos = tween.to; tween = null } place() } else { const v = vel + (hold ? 0 : SPEED); if (vel) { vel *= Math.exp(-d / .9); if (Math.abs(vel) < .05) vel = 0 } if (v) { pos += v * d; place() } }
@@ -59,11 +59,15 @@ const wake = () => { if (on || calm || !seen || document.hidden) return; on = tr
 /* 轉到第 i 個，走比較近的那一邊 */ const go = i => turn(Math.round(mod(i - Math.round(pos) + N / 2, N) - N / 2));
 box.addEventListener('keydown', e => { const d = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (!d) return; e.preventDefault(); turn(d); if (list.some(o => o.a === document.activeElement)) list[mod(Math.round(tween ? tween.to : pos), N)].a.focus({ preventScroll: true }) });
 /* 滑鼠在圖案上、或用鍵盤選到圖案時暫停 */
-let keys = false, mouse = null; const still = () => { hold = keys || !!(mouse && hover) };
-box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse = [e.clientX, e.clientY]; still(); if (!keys) under() }); box.addEventListener('pointerleave', () => { mouse = null; if (!keys) { hover = null; label() } still() });
+let keys = false, mouse = null, tap = 0 /* 手指點選後的計時 */; const still = () => { hold = keys || !!((mouse || tap) && hover) };
+box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; mouse = [e.clientX, e.clientY]; still(); if (!keys) under() }); box.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; mouse = null; if (!keys) { hover = null; label() } still() });
+/* 手指點選：顯示名稱並暫停，5 秒後、滑動轉盤或點別處就收起來 */
+const untap = () => { if (!tap) return; clearTimeout(tap); tap = 0; if (!keys) hover = null; still(); label() }, pick = e => { clearTimeout(tap); tap = setTimeout(untap, 5000); vel = 0; tween = null; mouse = null; hover = e; still(); label() };
+const visit = e => e.row.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+let finger = false; addEventListener('pointerdown', e => { finger = e.pointerType !== 'mouse'; if (!e.target.closest('.ring a,.wname')) untap() }, true); name.addEventListener('click', () => { if (tap && hover) { const e = hover; untap(); visit(e) } });
 box.addEventListener('focusin', e => { keys = e.target.matches('.ring a:focus-visible'); still() }); box.addEventListener('focusout', () => { keys = false; still() });
 ring.addEventListener('pointerdown', e => { moved = false; if (e.button) return; vel = 0; drag = { x: e.clientX, pos, id: e.pointerId, log: [[e.timeStamp, pos]], /* 抓住後半圈時方向相反 */ far: e.clientY < ring.getBoundingClientRect().top + size()[2] ? -1 : 1 } });
-addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const d = e.clientX - drag.x; if (!moved && Math.abs(d) < 6) return; if (!moved) { moved = true; tween = null; ring.setPointerCapture(e.pointerId); ring.classList.add('drag') } pos = drag.pos - drag.far * d / ring.clientWidth * N * .45; drag.log.push([e.timeStamp, pos]); while (e.timeStamp - drag.log[0][0] > 90) drag.log.shift(); if (calm) place(); else wake() });
+addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; const d = e.clientX - drag.x; if (!moved && Math.abs(d) < 6) return; if (!moved) { moved = true; tween = null; untap(); ring.setPointerCapture(e.pointerId); ring.classList.add('drag') } pos = drag.pos - drag.far * d / ring.clientWidth * N * .45; drag.log.push([e.timeStamp, pos]); while (e.timeStamp - drag.log[0][0] > 90) drag.log.shift(); if (calm) place(); else wake() });
 const drop = e => { if (!drag || e.pointerId !== drag.id) return; const [t, q] = drag.log[0] || [0, pos], dt = e.timeStamp - t; /* 放開前最後 0.09 秒的速度就是撥動的力道 */ if (moved && !calm && drag.log.length > 1 && dt > 0 && dt < 160) vel = Math.max(-FAST, Math.min(FAST, (pos - q) / dt * 1000 * 1.3)); drag = null; ring.classList.remove('drag'); if (moved) { setTimeout(() => moved = false) } };
 /* 滾輪：滑鼠在轉盤上移動過才接手；捲動頁面途中剛好經過轉盤時，照常捲動頁面 */
 let last = 0; addEventListener('wheel', e => { if (!ring.contains(e.target)) { last = e.timeStamp; aim = 0 } else if (!aim) last = e.timeStamp }, { passive: true, capture: true });
@@ -71,9 +75,9 @@ ring.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && (e.
 ring.addEventListener('wheel', e => { if (calm || e.ctrlKey || !aim || e.timeStamp - last < 250) return; e.preventDefault(); const k = e.deltaMode ? 33 : 1, d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * k; tween = null; vel = Math.max(-FAST, Math.min(FAST, vel - d / 100 * 1.8)); wake() }, { passive: false });
 addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
 list.forEach((e, i) => {
- e.a.addEventListener('focus', () => { if (e.a.matches(':focus-visible')) { hover = e; go(i) } }); e.a.addEventListener('blur', () => { hover = null; label() });
+ e.a.addEventListener('focus', () => { if (e.a.matches(':focus-visible')) { hover = e; go(i) } }); e.a.addEventListener('blur', () => { if (!tap) { hover = null; label() } });
  /* 只捲到那一項研究，不自動播放動畫；網址不變，免得觸發首頁彩蛋那種直接播放 */
- e.a.addEventListener('click', o => { o.preventDefault(); if (moved) return; e.row.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }) }) });
+ e.a.addEventListener('click', o => { o.preventDefault(); if (moved) return; if (finger && o.detail && !(tap && hover === e)) return pick(e); untap(); visit(e) }) });
 const fit = () => { if (paint()) { night(); place() } };
 new ResizeObserver(fit).observe(ring); new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-look'] });
 new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting; wake() }).observe(ring); document.addEventListener('visibilitychange', wake);
