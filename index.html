@@ -240,6 +240,7 @@ dialog button{display:block;margin:0 0 10px auto;font:400 16px/1.4 var(--serif);
 /* 舊紙的質感：皺褶與紙紋疊在底色上，左右邊緣稍微泛黃；底紋由 lab-website-source/make-paper.py 產生，只有亮色版會下載 */
 [data-look=light] :is(body,.room,.theme,footer){background-image:linear-gradient(90deg,rgb(120 84 36/.1),transparent 5%,transparent 95%,rgb(120 84 36/.1)),url(img/paper-fold.webp),url(img/paper-grain.webp);background-size:auto,1100px,440px}
 [data-look=light] :is(nav,.jump,.draft,.tiles h3,.peek,.map,.pcards button,.duo,.kinds li,#nest-graph){background-image:url(img/paper-grain.webp);background-size:440px}
+/* logo 那一區只有紙紋，不要摺痕 */[data-look=light] body>header{background:linear-gradient(90deg,rgb(120 84 36/.1),transparent 5%,transparent 95%,rgb(120 84 36/.1)),url(img/paper-grain.webp) 0 0/440px,var(--wall)}
 [data-look=light] nav{border-bottom:3px double #b39f78}
 [data-look=light] :is(.hero,.film,dialog,.stage){--ink:#e6e2d9;--soft:#afaca4;--line:#373b3e;--mark:#b8a68c;--c:#22333b;color:var(--ink);--bold:.2px;-webkit-text-stroke:var(--bold)}
 [data-look=light] .theme{--soft:#544a3b;--line:rgb(70 52 24/.24);--mark:#6e522b}
