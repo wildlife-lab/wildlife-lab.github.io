@@ -34,7 +34,7 @@ const SQ = { skin: '#b39d86', fin: '#8f7c6a', spot: '#7c6250', edge: '#d8cfbd', 
 const LO = { base: '#a3927a', cortex: '#6e4a3c', gap: '#9a7f66', rz: '#4c6260', isle: '#5a4c4c', fib: '#857355', edge: '#d8cfbd' };
 const lc = $('lobe-cv'), lg = lc.getContext('2d'), sc = $('dress-cv'), sg = sc.getContext('2d'), say = $('dress-say'), chips = $('dress-kinds'), mix = $('dress-mix');
 const hit = KIND.map(() => 0), want = KIND.map(() => 0), have = KIND.map(() => 0); /* 災難頁面：真實實驗的意外。每一輪隨機有 5 個點會讓軟絲噴墨，點到就得重新開始；感應範圍比較大，容易點到。第一下一定不會 */
-let INKY = [], inked = -1 /* 噴墨後的秒數，-1 是還沒 */; const inkBox = $('dress-ink'), bad = () => document.documentElement.dataset.look === 'ruin', deal = not => { INKY = bad() ? SPOT.map((_, i) => i).filter(i => i !== not).sort(() => Math.random() - .5).slice(0, 5) : [] }; deal();
+let INKY = [], inked = -1 /* 噴墨後的秒數，-1 是還沒 */; const inkBox = $('dress-ink'), bad = () => document.documentElement.dataset.look === 'ruin', deal = not => { INKY = bad() ? SPOT.map((_, i) => i).filter(i => i !== not).sort(() => Math.random() - .5).slice(0, 8) : [] }; deal();
 let cur = -1, hov = -1, look = -1, t = 0, shot = 9, pad = null, tries = 0;
 chips.innerHTML = KIND.map((k, i) => `<li><button type="button" data-n="${i}" aria-pressed="false" disabled><span>${k[1]}</span>${en(k[2])}<i></i></button></li>`).join('');
 const btn = [...chips.querySelectorAll('button')];
