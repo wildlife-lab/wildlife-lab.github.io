@@ -25,9 +25,9 @@ document.addEventListener('visibilitychange', wake); new MutationObserver(wake).
 const join = (e, watch) => { live.push(e); new IntersectionObserver(l => { e.seen = l[l.length - 1].isIntersecting }).observe(watch); wake() };
 /* id 是連結的 id，stay、rest 是出現與至少要消失的秒數，W、H 是畫布座標，still 是減少動態效果時的靜止畫面，make(g, a) 傳回每一秒的畫法，watch 是看得見哪一塊時才繪圖（預設為畫布本身） */
 window.eggArt = {}; /* 研究頁的轉盤（wheel.js）借用同一批圖案 */
-const egg = (id, stay, rest, W, H, still, make, watch) => { const a = document.getElementById(id); if (!a) return; eggArt[id] = { W, H, still, make }; const cv = a.querySelector('canvas'), g = cv.getContext('2d'), paint = make(g, a);
+const egg = (id, stay, rest, W, H, still, make, watch) => { const a = document.getElementById(id); if (!a) return; eggArt[id] = { W, H, still, make }; const cv = a.querySelector('canvas'), g = cv.getContext('2d'), base = make(g, a), alt = window.ruinEggs?.[id] /* 災難頁面的版本，見 ruin-eggs.js */, other = alt && alt.make(g, base), ruin = () => other && document.documentElement.dataset.look === 'ruin', paint = s => (ruin() ? other : base)(s);
  const draw = s => { const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth; if (!w) return; const n = Math.round(w * dpr); if (cv.width !== n) { cv.width = n; cv.height = Math.round(n * H / W) } g.setTransform(n / W, 0, 0, n / W, 0, 0); g.clearRect(0, 0, W, H); paint(s) };
- const me = { a, stay, rest, free: 0, t: 0, on: false, seen: false, hold: false, draw: () => draw(calm ? still : me.t * STAY / stay) };
+ const me = { a, stay, rest, free: 0, t: 0, on: false, seen: false, hold: false, draw: () => draw(calm ? ruin() ? alt.still : still : me.t * STAY / stay) };
  a.seek = v => { if (v >= STAY) return hide(me); if (!me.on) show(me); me.t = v * stay / STAY; draw(v) };
  a.addEventListener('click', () => { me.hold = false; if (location.hash === a.hash) openFilm() }); /* 已經在這個網址時，重新展開動畫 */
  join(me, watch ? a.closest(watch) : cv); addEventListener('hashchange', () => me.hold = false);
@@ -48,8 +48,8 @@ const BEAT = 1.5, arm = s => { const u = (s / BEAT) % 1; return u < .3 ? -.5 * e
 const throwSand = (s, from, to, rear) => { for (let k = Math.floor(s / BEAT) - 1; k <= Math.floor(s / BEAT); k++) { const t0 = k * BEAT + BEAT * .36; if (t0 < from || t0 > to) continue; const age = s - t0; if (age < 0 || age > 1.5) continue;
  for (const m of [1, -1]) for (const [an, v, d, z] of spray) { const q = age - d; if (q <= 0) continue; const e = 1 - Math.exp(-3.2 * q), D = (rear ? 34 : 62) * v * e, th = Math.PI / 2 - m * (rear ? .5 : .75) + an * m * .8; g.globalAlpha = .95 * (1 - ez((q - .55) / .8)); g.fillStyle = z > 3.3 ? '#eadcb8' : '#cbb88f'; g.fillRect(X + m * (rear ? 11 : 27) + Math.cos(th) * D, Y + (rear ? 34 : -6) + Math.sin(th) * D, z, z) } } };
 const pile = (x, y, al) => { const q = g.createRadialGradient(x, y, 2, x, y, 34); q.addColorStop(0, 'rgba(184,166,140,.3)'); q.addColorStop(1, 'rgba(184,166,140,0)'); g.globalAlpha = al; g.fillStyle = q; g.fillRect(x - 36, y - 36, 72, 72); g.fillStyle = '#d3c19a'; for (const [dx, dy, z] of heap) g.fillRect(x + dx, y + dy, z, z) };
-const draw = s => {
- const al = fade(s, 0, STAY, 1.4), pit = ez((s - 2) / 13), hole = ez((s - 15) / 3.5), fill = ez((s - 33) / 6), lay = s > 18.5 && s < 33;
+const draw = (s, o = {}) => {
+ const al = o.al ?? fade(s, 0, STAY, 1.4), pit = ez((s - 2) / 13), hole = ez((s - 15) / 3.5), fill = ez((s - 33) / 6), lay = s > 18.5 && s < 33;
  g.save(); g.globalAlpha = al; let q = g.createRadialGradient(X, 116, 10, X, 116, 112); q.addColorStop(0, 'rgba(184,166,140,.2)'); q.addColorStop(.6, 'rgba(184,166,140,.09)'); q.addColorStop(1, 'rgba(184,166,140,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H);
  for (const [x, y, k, z] of grains) { g.globalAlpha = al * (.15 + .5 * k); g.fillStyle = '#cdbb95'; g.fillRect(x, y, 1.5 + z, 1.5 + z) }
  /* 身體坑與兩側的沙堆 */ g.globalAlpha = al * pit; q = g.createRadialGradient(X, Y + 4, 18, X, Y + 4, 62); q.addColorStop(0, `rgba(${pitch()},.8)`); q.addColorStop(.75, `rgba(${pitch()},.5)`); q.addColorStop(1, `rgba(${pitch()},0)`); g.fillStyle = q; g.beginPath(); g.ellipse(X, Y + 4, 62, 58, 0, 0, 7); g.fill();
@@ -58,7 +58,7 @@ const draw = s => {
  eggs.forEach(([x, y], i) => { const k = ez((s - 19.5 - i * .85) / .6); if (k <= 0) return; g.globalAlpha = al * (1 - fill); g.fillStyle = '#efe8d8'; g.beginPath(); g.arc(PX + x * k, Y + 42 + (PY + y - Y - 42) * k, 4.6, 0, 7); g.fill() });
  pile(PX, PY, al * fill);
  const fore = s < 15 || s > 38 ? arm(s) * fade(s, 1.5, STAY - 1, .8) : 0, dig = s > 14.5 && s < 19 ? Math.sin(s * 5) * .5 : s > 33 && s < 39 ? arm(s) : 0, br = lay ? 1 + .012 * Math.sin(s * 3.7) : 1;
- g.globalAlpha = 1; drawTurtle(g, X, Y, -Math.PI / 2, 104 * br, [fore, fore], s > 33 && s < 39 ? [dig, dig] : [dig, -dig], al);
+ g.globalAlpha = 1; if (!o.bare) drawTurtle(g, X, Y, -Math.PI / 2, 104 * br, [fore, fore], s > 33 && s < 39 ? [dig, dig] : [dig, -dig], al);
  g.save(); g.globalAlpha = al; throwSand(s, 2, 14, false); throwSand(s, 33.5, 38.3, true); throwSand(s, 38.4, 43, false); g.restore(); g.restore() };
 return draw });
 
@@ -74,7 +74,7 @@ const path = u => { const x = X + 6 + 184 * u, y = Y - 2 - 30 * Math.sin(u * 2.4
 /* 爬痕：和首頁成龜一樣，前肢左右交錯的弧形撥痕，內側是後肢的短痕；[起點, 控制點, 終點]，x 沿著路線、y 是離中線的距離 */
 const TRACK = [[[0, -15], [6, -14], [8.5, -7.5]], [[13, 15], [19, 14], [21.5, 7.5]], [[5, -4.6], [7.5, -4.2], [10, -3.6]], [[18, 4.6], [20.5, 4.2], [23, 3.6]]], LONG = 200;
 const mark = (d, m) => { const [x, y, a] = path(d / LONG); return [x - Math.sin(a) * m, y + Math.cos(a) * m] };
-return s => { const al = fade(s, 0, STAY, 1.4), knock = s > 4 && s < 20 ? Math.max(0, Math.sin(s * 1.25)) ** 6 * Math.sin(s * 22) : 0, crack = ez((s - 6) / 12), open = ez((s - 18) / 4), out = ez((s - 21) / 7), walk = cl((s - 31.5) / 11.5), gone = 1 - ez((s - 42) / 1.2);
+return (s, o = {}) => { const al = o.al ?? fade(s, 0, STAY, 1.4), knock = s > 4 && s < 20 ? Math.max(0, Math.sin(s * 1.25)) ** 6 * Math.sin(s * 22) : 0, crack = ez((s - 6) / 12), open = ez((s - 18) / 4), out = ez((s - 21) / 7), walk = cl((s - 31.5) / 11.5), gone = 1 - ez((s - 42) / 1.2);
  g.save(); g.globalAlpha = al; const q = g.createRadialGradient(0, 0, 4, 0, 0, 60); q.addColorStop(0, 'rgba(184,166,140,.24)'); q.addColorStop(1, 'rgba(184,166,140,0)'); g.save(); g.translate(X, Y + 4); g.fillStyle = q; g.fillRect(-60, -60, 120, 120); g.restore();
  for (const [x, y, z, k] of grains) { g.globalAlpha = al * (.18 + .5 * k) * (x > X + 34 ? .4 : 1) /* 路線上的沙粒較淡，讓爬痕清楚 */; g.fillStyle = '#cdbb95'; g.fillRect(x, y, z, z) }
  g.globalAlpha = al * .6; g.fillStyle = `rgb(${pitch()})`; g.beginPath(); g.ellipse(X, Y + 7, R * 1.25, R * 1.12, 0, 0, 7); g.fill();
@@ -84,7 +84,7 @@ return s => { const al = fade(s, 0, STAY, 1.4), knock = s > 4 && s < 20 ? Math.m
  if (open > 0) { g.fillStyle = '#17181a'; g.beginPath(); for (let i = 0; i < rim.length; i++) { const a = (i + rim[i][1]) / rim.length * Math.PI * 2, r = R * .9 * (.35 + .65 * open) * rim[i][0]; g.lineTo(Math.cos(a) * r, Math.sin(a) * r) } g.fill() }
  else if (crack > 0) { g.strokeStyle = '#4b4336'; g.lineWidth = 2.2; g.lineJoin = 'round'; tears.forEach((P, i) => { const u = cl(crack * 1.5 - i * .12) * 4; if (u <= 0) return; g.beginPath(); g.moveTo(0, 0); for (let k = 1; k <= Math.ceil(u); k++) { const f = Math.min(1, u - k + 1), A = P[k - 1], B = P[k]; g.lineTo(A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f) } g.stroke() }) } g.restore();
  /* 小海龜：先在蛋裡，慢慢探出來，停一下，再爬走 */
- if (open > 0) { const [x, y, a] = path(walk), size = 38 + 18 * out + 10 * ez(walk * 4), push = out > 0 && out < 1 ? Math.sin(s * 5) * .4 : 0, w = walk > 0 && walk < 1 ? Math.sin(s * 7) * .5 : push; g.save(); if (out < 1 && walk === 0) { /* 還在蛋裡時，身體不會超出蛋緣的左下側 */ g.beginPath(); g.arc(X, Y, R * .84, 0, 7); g.rect(X, 0, 200, 140); g.rect(0, 0, 300, Y - 6); g.clip() } drawTurtle(g, x - 6 * (1 - out) + 0, y + 2 * (1 - out), a, size, [w, walk > 0 ? -w : w], [-w * .6, walk > 0 ? w * .6 : -w * .6], al * ez((s - 20) / 2) * gone, BABY); g.restore() }
+ if (open > 0 && !o.bare) { const [x, y, a] = path(walk), size = 38 + 18 * out + 10 * ez(walk * 4), push = out > 0 && out < 1 ? Math.sin(s * 5) * .4 : 0, w = walk > 0 && walk < 1 ? Math.sin(s * 7) * .5 : push; g.save(); if (out < 1 && walk === 0) { /* 還在蛋裡時，身體不會超出蛋緣的左下側 */ g.beginPath(); g.arc(X, Y, R * .84, 0, 7); g.rect(X, 0, 200, 140); g.rect(0, 0, 300, Y - 6); g.clip() } drawTurtle(g, x - 6 * (1 - out) + 0, y + 2 * (1 - out), a, size, [w, walk > 0 ? -w : w], [-w * .6, walk > 0 ? w * .6 : -w * .6], al * ez((s - 20) / 2) * gone, BABY); g.restore() }
  g.restore() } });
 
 /* ── 關於研究室：五隻阿根廷魷從左邊游進來，在標題下方轉一個彎，再從左下角游回去 ── */
@@ -102,10 +102,10 @@ return s => { const T = L[L.length - 1], D = s / STAY * T, [cx, cy] = at(P, L, (
 egg('dissector', 25, 15, 150, 92, 38, g => { /* 顏色壓低成同一組褐灰與沙色，和游泳的魷魚群同一個色系；食物不另外上色 */
  const DULL = { skin: '#6a544c', fin: '#56453f', spot: '#4a3a35', edge: '#aca18e', inner: '#766259', cavity: '#40332f', gill: '#8d7f70', liver: '#5b463c', ink: '#22262a', stomach: '#b8a68c', rim: '#8a7a62', cut: '#2b201d' }, STEEL = ['#7d7a73', '#a8a397', '#55534e'], PREY = ['#8a7a65', '#6f6353', '#b8a68c', '#8a7a65'];
  const X0 = 10, Y0 = 66, K = .68, food = [[36, 28, (x, y) => drawKrill(g, x, y, .5, 0, PREY)], [69, 25, (x, y) => drawFish(g, x, y, .5, 0, PREY)], [99, 28, (x, y) => drawBit(g, x, y, .62, .4, 1, '#8a7a65')]]; /* 胃裡的東西只畫三樣：蝦、魚、塑膠碎片 */
- return s => { const v = s * 25 / STAY, al = fade(v, 0, 25, 1), cut = ez((v - 3.4) / 5), open = ez((v - 9.6) / 3), near = ez((v - 1.6) / 1.6), away = ez((v - 8.6) / 1.4);
+ return (s, o = {}) => { const v = s * 25 / STAY, al = fade(v, 0, 25, 1), cut = ez((v - 3.4) / 5), open = ez((v - 9.6) / 3), near = ez((v - 1.6) / 1.6), away = ez((v - 8.6) / 1.4);
  g.save(); g.globalAlpha = al; g.save(); g.translate(X0, Y0); g.scale(K, K); drawDissection(g, DULL, cut, open, v);
  if (near > 0 && away < 1) { g.globalAlpha = al * near * (1 - away); drawScissors(g, 92 - 82 * cut + 26 * (1 - near) + 14 * away, -22 * (1 - near) - 22 * away, -.5, 1, .06 + .2 * Math.abs(Math.sin(v * 4)), STEEL) } g.restore();
- food.forEach(([x, y, put], i) => { const u = ez((v - 13.2 - i * 1.3) / 1.2); if (u <= 0) return; const sx = X0 + 46 * K; g.globalAlpha = al * u; put(sx + (x - sx) * u, Y0 + (y - Y0) * u + Math.sin(v * 1.6 + i) * 1.4) }); g.restore() } });
+ (o.food || food).forEach(([x, y, put], i) => { const u = ez((v - 13.2 - i * 1.3) / 1.2); if (u <= 0) return; const sx = X0 + 46 * K; g.globalAlpha = al * u; put(sx + (x - sx) * u, Y0 + (y - Y0) * u + Math.sin(v * 1.6 + i) * 1.4) }); g.restore() } });
 
 /* 頭足類彩蛋共用的低調配色：褐灰與沙色 */
 const MUTE = { skin: '#7a665b', fin: '#5f5049', spot: '#4a3c36', edge: '#b9ad99', dark: '#2f2623', eye: '#8d7f70' };
@@ -134,9 +134,9 @@ egg('islander', 32, 22, 120, 120, 33, g => { const { drawSepia } = filmKit, DIM 
  g.restore(); /* 鏡頭的外框 */ if (near > .4) { g.globalAlpha = al * cl((near - .4) * 2.5); g.strokeStyle = '#8a7a62'; g.lineWidth = 2; g.beginPath(); g.arc(60, 60, 57 + 30 * cl(1 - near * 2.4) - 1, 0, 7); g.stroke() } g.restore() } });
 
 /* ── 研究主題上緣：大王魷魚從暗處游出來，伸出兩條最長的觸腕（末端膨大），眼睛轉一轉，遠方有抹香鯨經過就縮回去 ── */
-egg('peeper', 28, 26, 300, 100, 20, g => { const c = MUTE, PI = Math.PI; return s => { const al = fade(s, 0, STAY, .9), inn = ez((s - .6) / 5), flee = cl((s - 30) / 2.2), away = flee * flee * (3 - 2 * flee) /* 鯨魚靠得太近，大王魷魚往後噴水逃走 */, near = cl((s - 9) / 21), x = -290 * (1 - inn) + 7 * ez((s - 28.6) / 1.2) * (1 - away) - 330 * away,
-  /* 抹香鯨的剪影：遠處只是一個小點，越靠近越大、越清楚 */ /* 魷魚逃走後（on 秒）鯨魚用同樣的速度繼續靠近，中間不停頓：每一項在 30 秒的速度都接得上 */ on = Math.max(0, s - 30), size = .055 * 7.2 ** near + .223 * (1 - Math.exp(-on / 6)), wx = 284 - 52 * near ** 2 - 4.95 * on - .15 * on * on, wy = 17 + 7 * near ** 2 + .67 * on + 19 * (1 - Math.exp(-((on / 6) ** 2))) + Math.sin(s * .5) * 1.5 * near, wa = ez((s - 9) / 2) * (1 - ez((s - 39) / 4)), reach = (.5 + .5 * ez((s - 4) / 4)) * (1 - .18 * ez((s - 28.6) / 1)), slim = 1 - .75 * ez((s - 30) / .8);
- /* 眼睛先看看左右，再盯著鯨魚 */ const track = ez((s - 13) / 2), look = track ? Math.atan2(wy - 60, wx - x - 101) : 0, lx = (Math.sin(s * .9) * .8) * (1 - track) + Math.cos(look) * track, ly = Math.cos(s * .7) * .3 * (1 - track) + Math.sin(look) * track; g.save();
+egg('peeper', 28, 26, 300, 100, 20, g => { const c = MUTE, PI = Math.PI; return (s, o = {}) => { const al = o.al ?? fade(s, 0, STAY, .9), alone = o.alone ? 0 : 1 /* 0：沒有抹香鯨，也不逃走 */, inn = ez((s - .6) / 5), flee = alone * cl((s - 30) / 2.2), away = flee * flee * (3 - 2 * flee) /* 鯨魚靠得太近，大王魷魚往後噴水逃走 */, near = alone * cl((s - 9) / 21), x = -290 * (1 - inn) + 7 * alone * ez((s - 28.6) / 1.2) * (1 - away) - 330 * away,
+  /* 抹香鯨的剪影：遠處只是一個小點，越靠近越大、越清楚 */ /* 魷魚逃走後（on 秒）鯨魚用同樣的速度繼續靠近，中間不停頓：每一項在 30 秒的速度都接得上 */ on = Math.max(0, s - 30), size = .055 * 7.2 ** near + .223 * (1 - Math.exp(-on / 6)), wx = 284 - 52 * near ** 2 - 4.95 * on - .15 * on * on, wy = 17 + 7 * near ** 2 + .67 * on + 19 * (1 - Math.exp(-((on / 6) ** 2))) + Math.sin(s * .5) * 1.5 * near, wa = alone * ez((s - 9) / 2) * (1 - ez((s - 39) / 4)), reach = (.5 + .5 * ez((s - 4) / 4)) * (1 - .18 * alone * ez((s - 28.6) / 1)), slim = 1 - .75 * alone * ez((s - 30) / .8);
+ /* 眼睛先看看左右，再盯著鯨魚 */ const track = alone * ez((s - 13) / 2), look = track ? Math.atan2(wy - 60, wx - x - 101) : 0, lx = (Math.sin(s * .9) * .8) * (1 - track) + Math.cos(look) * track, ly = Math.cos(s * .7) * .3 * (1 - track) + Math.sin(look) * track; g.save();
  { const f = Math.sin(s * 1.5) * 10; g.globalAlpha = al * wa * (.5 + .5 * near); g.save(); g.translate(wx, wy); g.scale(size, size); g.rotate(Math.sin(s * .7) * .03); g.lineJoin = g.lineCap = 'round'; g.fillStyle = '#4f5a60'; g.strokeStyle = '#98a4a6'; g.lineWidth = .9 / size;
   /* 方形的頭、窄長的下顎、只有一個低矮圓鈍隆起的背鰭、胸鰭與水平的尾鰭 */ g.beginPath(); g.moveTo(-126, -14); g.quadraticCurveTo(-130, -38, -104, -40); g.quadraticCurveTo(-30, -45, 36, -29); g.bezierCurveTo(44, -32, 49, -38, 55, -36); g.bezierCurveTo(61, -34, 62, -25, 72, -21); g.quadraticCurveTo(102, -10, 128, -4 + f); g.quadraticCurveTo(142, -22 + f, 164, -25 + f * 1.3); g.quadraticCurveTo(152, -2 + f, 162, 19 + f * 1.3); g.quadraticCurveTo(142, 14 + f, 128, 5 + f); g.quadraticCurveTo(80, 18, 20, 30); g.quadraticCurveTo(-20, 37, -52, 29); g.lineTo(-102, 23); g.quadraticCurveTo(-112, 20, -106, 15); g.lineTo(-121, 11); g.closePath(); g.fill(); g.stroke();
   g.beginPath(); g.moveTo(-22, 27); g.quadraticCurveTo(-14, 48, 8, 54); g.quadraticCurveTo(14, 40, 4, 28); g.closePath(); g.fill(); g.stroke();
