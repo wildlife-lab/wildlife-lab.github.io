@@ -1,5 +1,5 @@
 /* 災難頁面（data-look="ruin"）專用的彩蛋變化；其他配色完全不受影響。
-   一、爬行的小海龜：沙灘上散落著垃圾，牠要推開保特瓶、被漂流木擋住、被廢棄漁網纏住，才能走完全程。 */
+   一、爬行的小海龜：牠被漂流木擋住、被廢棄漁網纏住，才能走完全程；走得比平常快一些，所以和另外兩種配色同時出現、同時離開畫面。 */
 (() => {
 const a = document.getElementById('crawler'), band = a && a.closest('.band'); if (!a) return;
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, svg = a.querySelector('svg'), V = 16 /* 平常每秒走幾 px */;
@@ -9,34 +9,28 @@ const limbs = [['.fa', 62, 35, -16, 24, 0], ['.fb', 62, 35, -16, 24, .5], ['.rb'
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = u => { u = cl(u); return u * u * (3 - 2 * u) }, mix = (p, q, u) => p + (q - p) * u;
 /* 固定的亂數：每次看到的垃圾都在同樣的位置、同樣的形狀 */
 const seed = n => () => { n = (n * 16807) % 2147483647; return n / 2147483647 };
-let W = 0, H = 0, Y = 0, plan = [], total = 0, bits = [], t = 0, pose = null, steps = [], far = 0, on = false, seen = false, prev = 0;
+let W = 0, H = 0, Y = 0, plan = [], total = 0, t = 0, pose = null, steps = [], far = 0, on = false, seen = false, prev = 0;
 /* ── 劇本：一段一段接起來，每段有秒數與這段時間的姿勢 ──
-   x、y 是海龜中心（y 以路線為 0），r 是朝向（度，0 是向右），gait 是划動快慢，amp 是划動幅度；bottle、net 是垃圾的狀態 */
-const build = () => { const small = W < 700, B = W * (small ? .24 : .22), L = W * .52, N = W * (small ? .8 : .78), dy = small ? 11 : 17, push = small ? 24 : 58, drag = small ? 26 : 84; plan = []; total = 0;
- const s = { x: -36, y: 0, r: 0 }, bt = { x: B, y: 1, r: 78 }, nt = { x: N, y: 0, k: 0, on: 0 };
- const add = (d, f) => { const p0 = { ...s }, b0 = { ...bt }, n0 = { ...nt }; const at = u => { const o = { x: p0.x, y: p0.y, r: p0.r, gait: 1, amp: 1, lift: 0, b: { ...b0 }, n: { ...n0 } }; f(u, o, p0, b0, n0); return o }; plan.push({ d, at, t0: total }); total += d; const e = at(1); s.x = e.x; s.y = e.y; s.r = e.r; Object.assign(bt, e.b); Object.assign(nt, e.n) };
+   x、y 是海龜中心（y 以路線為 0），r 是朝向（度，0 是向右），gait 是划動快慢，amp 是划動幅度；n 是漁網的狀態 */
+const build = () => { const small = W < 700, L = W * .52, N = W * (small ? .8 : .78), dy = small ? 11 : 17, drag = small ? 22 : 54; plan = []; total = 0;
+ const s = { x: -36, y: 0, r: 0 }, nt = { x: N, y: 0, k: 0, on: 0 };
+ const add = (d, f) => { const p0 = { ...s }, n0 = { ...nt }; const at = u => { const o = { x: p0.x, y: p0.y, r: p0.r, gait: 1, amp: 1, lift: 0, n: { ...n0 } }; f(u, o, p0, n0); return o }; plan.push({ d, at, t0: total }); total += d; const e = at(1); s.x = e.x; s.y = e.y; s.r = e.r; Object.assign(nt, e.n) };
  const walk = (to, y = 0) => { const d = (to - s.x) / V; add(d, (u, o, p) => { o.x = mix(p.x, to, u); o.y = mix(p.y, y, ez(u * d / 4)); o.r = p.r * (1 - ez(u * d / 2)) + Math.sin(ez(u * d / 4) * Math.PI) * Math.sign(y - p.y) * Math.min(14, Math.abs(y - p.y)) }) };
  const rest = d => add(d, (u, o) => { o.gait = 0; o.amp = .25 });
  /* 原地用力：四肢猛划、身體左右扭，往前擠一點又滑回來 */
  const fight = (d, gain, back = gain) => add(d, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 2.1; o.amp = 1.25; o.x = p.x + Math.abs(Math.sin(u * d * 2.2)) * gain * k + (gain - back) * ez(u); o.r = p.r + Math.sin(u * d * 5.2) * 7 * k });
- /* 1 保特瓶：頂到，推著走，最後瓶子滾到一旁 */
- walk(B - 32); add(2.2, (u, o, p, b) => { const k = Math.abs(Math.sin(u * 7)) * Math.sin(u * Math.PI); o.gait = 1.7; o.x = p.x + k * 3; o.b.x = b.x + k * 3; o.b.r = b.r + k * 5 });
- add(push / 7, (u, o, p, b) => { const h = u + Math.sin(u * push / 7 * 4.5) * .012; o.gait = 1.5; o.amp = 1.15; o.x = p.x + push * h; o.b.x = b.x + push * h; o.b.r = b.r + Math.sin(u * 9) * 5; o.b.roll = u * push / 6; o.r = Math.sin(u * push / 7 * 2.4) * 5 });
- add(2.6, (u, o, p, b) => { const e = ez(u); o.gait = 1.2; o.x = p.x + 24 * u; o.y = -5 * e; o.r = -8 * Math.sin(u * Math.PI); o.b.x = b.x + 17 * e; o.b.y = b.y + (small ? 17 : 27) * e; o.b.r = b.r - 58 * e; o.b.roll = (b.roll || 0) + e * 4 });
- /* 2 漂流木：正面過不去，停下來喘，再試，最後退後、繞到細的那一端爬過去 */
- walk(L - 37); fight(4.2, 4); rest(small ? .8 : 1.8); if (!small) { fight(3.6, 7); rest(1.2) }
- add(2.6, (u, o, p) => { o.gait = -.9; o.x = p.x - 15 * ez(u); o.r = 42 * ez(u) });
- add(3.4, (u, o, p) => { o.x = p.x + 12 * u; o.y = mix(p.y, dy, ez(u)); o.r = mix(42, 6, ez(u * 1.1 - .1)) });
- add(7.5, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 1.6; o.amp = 1.2; o.x = p.x + 68 * (u + Math.sin(u * 22) * .012); o.r = p.r + Math.sin(u * 19) * 6 * k - 6 * u; o.lift = k });
- /* 3 廢棄漁網：走進去被纏住，拖著走，累了休息，最後掙脫 */
+ /* 1 漂流木：正面過不去，停下來喘，再試，最後退後、繞到細的那一端爬過去 */
+ walk(L - 37); fight(2.8, 5); rest(.6);
+ add(1.6, (u, o, p) => { o.gait = -.9; o.x = p.x - 15 * ez(u); o.r = 42 * ez(u) });
+ add(2, (u, o, p) => { o.x = p.x + 12 * u; o.y = mix(p.y, dy, ez(u)); o.r = mix(42, 6, ez(u * 1.1 - .1)) });
+ add(5.5, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 1.6; o.amp = 1.2; o.x = p.x + 68 * (u + Math.sin(u * 22) * .012); o.r = p.r + Math.sin(u * 19) * 6 * k - 6 * u; o.lift = k });
+ /* 2 廢棄漁網：走進去被纏住，拖著走，累了休息，最後掙脫 */
  walk(N - 8); add(1.4, (u, o, p) => { o.gait = .9; o.x = p.x + 8 * ez(u); o.n.on = ez(u) }); 
- add(5, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 2.3; o.amp = 1.25; o.x = p.x + Math.sin(u * 17) * 3 * k; o.r = p.r + Math.sin(u * 24) * 12 * k; o.n.k = ez(u) }); rest(2);
- add(drag / 6, (u, o, p) => { o.gait = 1.4; o.amp = 1.15; o.x = p.x + drag * (u + Math.sin(u * drag / 6 * 4) * .012); o.r = Math.sin(u * drag / 6 * 2) * 6; o.n.x = nt0(o.x); o.n.k = 1 }); rest(1.6);
- add(4, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 2.2; o.amp = 1.25; o.x = p.x + 26 * ez(u * 1.3 - .3); o.r = Math.sin(u * 20) * 9 * k; o.n.x = p.x - 5 * ez(u); o.n.k = 1 - .35 * ez(u); o.n.on = 1 - ez(u * 1.5 - .4) });
+ add(3.4, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 2.3; o.amp = 1.25; o.x = p.x + Math.sin(u * 17) * 3 * k; o.r = p.r + Math.sin(u * 24) * 12 * k; o.n.k = ez(u) }); rest(.6);
+ add(drag / 9, (u, o, p) => { o.gait = 1.4; o.amp = 1.15; o.x = p.x + drag * (u + Math.sin(u * drag / 6 * 4) * .012); o.r = Math.sin(u * drag / 6 * 2) * 6; o.n.x = nt0(o.x); o.n.k = 1 });
+ add(3, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 2.2; o.amp = 1.25; o.x = p.x + 26 * ez(u * 1.3 - .3); o.r = Math.sin(u * 20) * 9 * k; o.n.x = p.x - 5 * ez(u); o.n.k = 1 - .35 * ez(u); o.n.on = 1 - ez(u * 1.5 - .4) });
  walk(W + 40);
  function nt0(x) { return x }
- /* 路旁零星的小垃圾 */ const R = seed(7), kinds = ['cap', 'sandal', 'foam', 'cup', 'twig', 'shard', 'cap', 'foam', 'twig', 'can']; bits = [];
- const n = small ? 4 : 12; for (let i = 0; i < n; i++) { const x = W * (i + .25 + R() * .5) / n, up = R() < .5, room = H - Y; let y = small ? -Y + 7 + R() * 5 : up ? -Y + 9 + R() * (Y - 30) * .5 : 31 + R() * 8; if (Math.abs(x - L) < 62 || Math.abs(x - N) < 58 || Math.abs(x - B - push) < 50) continue; bits.push({ k: small ? ['cap', 'twig', 'shard', 'cap'][i] : kinds[(i * 3 + 1) % kinds.length], x, y, r: R() * 360 }) }
  build.L = L; build.small = small };
 /* ── 畫垃圾：低彩度，像被海水和沙磨過 ── */
 const LN = 'rgb(214 196 180/.62)';
@@ -76,10 +70,9 @@ const fit = () => { const w = band.clientWidth; if (!w) return; const pt = parse
 const state = () => { const p = plan.find(p => t < p.t0 + p.d) || plan[plan.length - 1]; return p.at(cl((t - p.t0) / p.d)) };
 let phase = 0;
 const draw = live => { fit(); if (!W) return; g.clearRect(0, 0, W, H); const o = pose || plan[0].at(0);
- for (const b of bits) put(b.x, b.y, b.r, small[b.k]);
  if (live) for (const s of steps) { const k = .55 * cl(1 - (far - s.at) / 250); if (k > 0) track(s, k) }
  const jig = live && o.n.on ? o.gait * Math.sin(t * 13) * o.n.on * .6 : 0;
- put(o.n.x, o.n.y, 0, () => net(o.n, 0, jig, false)); put(build.L, 0, 0, () => log(build.small)); put(o.b.x, o.b.y, o.b.r, () => bottle(o.b.roll || 0), build.small ? .84 : 1);
+ put(o.n.x, o.n.y, 0, () => net(o.n, 0, jig, false)); put(build.L, 0, 0, () => log(build.small));
  if (live && o.n.on > .02) return o };
 /* 纏在身上的網線要畫在海龜上面，所以另用一張跟著海龜走的小畫布 */
 const wrap = document.createElement('canvas'), wg = wrap.getContext('2d'); wrap.width = wrap.height = 160; wrap.style.cssText = 'position:absolute;left:-12px;top:-12px;width:80px;height:80px;pointer-events:none;visibility:inherit'; wrap.className = 'wrap'; wrap.setAttribute('aria-hidden', 'true'); css.textContent += ':root:not([data-look=ruin]) .crawler .wrap{display:none}'; a.insertBefore(wrap, a.querySelector('.peek'));
@@ -94,7 +87,7 @@ const begin = () => { t = 0; phase = 0; steps = []; far = 0; pose = null };
 let was = true;
 const advance = d => { const gone = a.classList.contains('gone'); if (gone) { if (!was) begin(); was = true; return } if (was) { begin(); was = false } if (a.matches(':hover,:focus-visible')) return;
  /* 三種配色共用同一個時鐘：平常那段 crawl 動畫走到幾成，這裡的劇本就演到幾成，所以同時出現、同時走完，切換配色也接得上 */
- const c = a.getAnimations().find(x => x.animationName === 'crawl'), k = c?.effect.getComputedTiming().progress; if (k == null) return; const to = k * total; if (to < t - 1) { t = 0; steps = []; far = 0; pose = null } const n = Math.max(1, Math.ceil((to - t) / .2)), dt = (to - t) / n; for (let i = 0; i < n; i++) play(dt, i > n - 9 ? d / Math.min(n, 9) : 0) };
+ const c = a.getAnimations().find(x => x.animationName === 'crawl'), k = c?.effect.getComputedTiming().progress; if (k == null) return; /* 平常的海龜走到 crawl 的 (W + 76) / (W + 300) 時離開畫面，後面只剩足跡慢慢淡掉；這裡也在同一刻走出去 */ const end = (W + 76) / (W + 300), to = Math.min(1, k / end) * total; if (k > end) far += d * V; if (to < t - 1) { t = 0; steps = []; far = 0; pose = null } const n = Math.max(1, Math.ceil((to - t) / .2)), dt = (to - t) / n; for (let i = 0; i < n; i++) play(dt, i > n - 9 ? d / Math.min(n, 9) : 0) };
 /* 演一小步：d 是劇本的秒數，real 是實際經過的秒數（划水的快慢用它算，不會因為趕進度而變得太快） */
 const play = (d, real) => { t += d; const o = state(), q = pose || o; phase += real / 1.4 * o.gait; const m = Math.hypot(o.x - q.x, o.y - q.y); far += m; pose = o; const l = steps[steps.length - 1];
  if (!l || far - l.at >= 21) steps.push({ x: o.x - 6, y: o.y, r: o.r, at: far, scuff: o.gait > 1.8 }); if (steps.length > 40) steps.shift() };
