@@ -3,15 +3,15 @@
 (() => {
 const { cl, ez, rnd } = filmKit, PI = Math.PI, mix = (a, b, u) => a + (b - a) * u, LN = '#cfc6b5';
 /* 位置是佔畫面寬、高的比例。漂流木：x, y, 傾斜, 大小；漁網與空瓶空罐：x, y, 方向 */
-const LOGS = [[.352, .665, .1, 1.15], [.6, .61, -.22, 1.2], [.865, .7, .24, 1.1], [.1, .71, -.3, 1.05], [.412, .36, -.5, .8], [.672, .365, .42, .85]], TALL = [[.36, .685, .1, .95], [.74, .625, -.22, 1], [.665, .345, .42, .6]], NETS = [[.235, .585, .3], [.745, .565, -.4]];
-const LOOSE = [['bottle', .475, .74, .5], ['bottle', .205, .8, -.4], ['bottle', .665, .765, 2.6], ['bottle', .925, .575, 1.2], ['can', .415, .545, .4], ['bottle', .55, .345, -.7], ['can', .8, .44, 1.1], ['can', .3, .78, 2]];
+const LOGS = [[.352, .665, .1, 1.15], [.6, .61, -.22, 1.2], [.865, .7, .24, 1.1], [.412, .36, -.5, .8]], TALL = [[.36, .685, .1, .95], [.74, .625, -.22, 1], [.665, .345, .42, .6]], NETS = [[.235, .585, .3], [.745, .565, -.4]];
+const LOOSE = [['bottle', .475, .74, .5], ['bottle', .205, .8, -.4], ['can', .8, .44, 1.1], ['bottle', .53, .33, -.7]];
 /* 沙灘上的障礙：版面改變或重新開始時重做 */
 const build = (W, H, Z, shore, nests, S) => { const k = Z / 70, far = (x, y, r) => nests.every(([a, b]) => Math.hypot(x - a, y - b) > r), R = rnd(77);
  const logs = (W > 600 ? LOGS : TALL /* 手機的沙灘窄，木頭少一點，才留得出路 */).map(([x, y, a, z]) => { const l = 47 * k * z, c = Math.cos(a) * l, s = Math.sin(a) * l; return { x: x * W, y: y * H, a, k: k * z, ax: Math.cos(a), ay: Math.sin(a), l, p: [x * W - c, y * H - s], q: [x * W + c, y * H + s], w: 8 * k * z } }).filter(o => [o.p, o.q, [o.x, o.y]].every(([x, y]) => far(x, y, Z * .78)));
  const nets = NETS.map(([x, y, a]) => ({ x: x * W, y: y * H, a, r: 27 * k })).filter(o => far(o.x, o.y, Z)), loose = LOOSE.map(([kind, x, y, a]) => ({ kind, x: x * W, y: y * H, a, r: (kind === 'can' ? 8 : 12) * k, roll: 0 })).filter(o => far(o.x, o.y, Z * .8));
- /* 小東西：一半沿著高潮線，一半散在沙灘上 */ const bits = [], KIND = ['cap', 'shard', 'twig', 'foam', 'shard', 'cap', 'twig', 'cup', 'sandal']; for (let i = 0; i < 46; i++) { const x = (.02 + R() * .96) * W, y = i % 2 ? shore(x) + (R() - .5) * 20 * k : (.1 + R() * .74) * H, kind = KIND[Math.floor(R() * KIND.length)]; if (far(x, y, Z * .8)) bits.push([kind, x, y, R() * 6.3, k * (.75 + R() * .4)]) }
+ /* 小東西：一半沿著高潮線，一半散在沙灘上 */ const bits = [], KIND = ['cap', 'shard', 'twig', 'foam', 'shard', 'cap', 'twig', 'cup', 'sandal']; for (let i = 0; i < 20; i++) { const x = (.02 + R() * .96) * W, y = i % 2 ? shore(x) + (R() - .5) * 20 * k : (.1 + R() * .74) * H, kind = KIND[Math.floor(R() * KIND.length)]; if (far(x, y, Z * .8)) bits.push([kind, x, y, R() * 6.3, k * (.75 + R() * .4)]) }
  const L = window.ruinLitter, c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S); const b = c.getContext('2d'); b.scale(S, S); const put = (x, y, a, z, f) => { b.save(); b.translate(x, y); b.rotate(a); b.scale(z, z); f(); b.restore() };
- L.on(b, () => { /* 沖上岸的油污 */ for (let i = 0; i < 9; i++) { const x = (.05 + R() * .9) * W, y = shore(x) + (8 + R() * 60) * k, r = (6 + R() * 13) * k; if (!far(x, y, Z)) continue; b.fillStyle = 'rgba(14,12,12,.5)'; b.beginPath(); for (let j = 0; j <= 9; j++) { const a = j / 9 * 6.283, q = r * (.7 + .3 * Math.sin(a * 3 + i)); b.lineTo(x + Math.cos(a) * q * 1.7, y + Math.sin(a) * q * .7) } b.fill() }
+ L.on(b, () => { /* 沖上岸的油污 */ for (let i = 0; i < 3; i++) { const x = (.05 + R() * .9) * W, y = shore(x) + (8 + R() * 60) * k, r = (6 + R() * 13) * k; if (!far(x, y, Z)) continue; b.fillStyle = 'rgba(14,12,12,.5)'; b.beginPath(); for (let j = 0; j <= 9; j++) { const a = j / 9 * 6.283, q = r * (.7 + .3 * Math.sin(a * 3 + i)); b.lineTo(x + Math.cos(a) * q * 1.7, y + Math.sin(a) * q * .7) } b.fill() }
   for (const [kind, x, y, a, z] of bits) put(x, y, a, z, L.small[kind]); for (const o of nets) put(o.x, o.y, o.a, k * 1.05, () => L.net({ k: 0, on: 1 }, 0, 0, false)); for (const o of logs) { b.fillStyle = 'rgba(12,12,12,.3)'; put(o.x + 3 * k, o.y + 7 * k, o.a, o.k, () => { b.beginPath(); b.ellipse(0, 0, 51, 11, 0, 0, 7); b.fill() }) } for (const o of logs) put(o.x, o.y, o.a - PI / 2 - .3, o.k, () => L.log(false, true)) });
  return { W, H, S, k, logs, nets, loose, sheet: c } };
 /* 會被推動的空瓶空罐 */
@@ -28,8 +28,9 @@ const HARM = {
  cat: { len: 7.6, zh: '流浪貓挖開卵窩', en: 'Stray cat', low: 'dug up by a stray cat', say: ['一隻流浪貓聞到氣味，把卵窩挖開了。', 'A stray cat smells the eggs and digs up the nest.'], end: ['流浪貓把卵窩挖開，整窩卵都死了', 'a stray cat dug up the nest and the whole clutch died'] },
  build: { len: 8, zh: '沙灘開發', en: 'Beach development', low: 'beach development', say: ['有人開發這片沙灘，挖土機挖到了卵窩。', 'The beach is being developed, and an excavator digs into the nest.'], end: ['沙灘開發挖壞了卵窩，胚胎都停止發育', 'beach development destroyed the nest and every embryo stopped developing'] },
  tour: { len: 8, zh: '遊客弄壞卵窩', en: 'Tourists', low: 'damaged by tourists', say: ['遊客不知道沙裡有卵，把陽傘插進了卵窩。', 'Tourists who do not know about the eggs push a parasol into the nest.'], end: ['遊客在這裡插傘、踩踏，胚胎都停止發育', 'tourists drove a parasol into the nest and trampled it, and every embryo stopped developing'] } };
-/* 一半機會平安；其餘是流浪貓，或開發與遊客各半。發生在孵化的中間三分之一前後 */
-const pick = () => { const q = Math.random(), k = q < .32 ? 'cat' : q < .5 ? 'build' : q < .68 ? 'tour' : null; return k && { k, at: .34 + Math.random() * .3 } };
+/* 每玩兩次固定出現一次：第一次就有，下一次平安，再下一次又有。流浪貓與人為破壞（開發、遊客）輪流；玩到一半就重來的不算。發生在孵化的中間三分之一前後 */
+const TURN = ['cat', 'build', 'cat', 'tour']; let turn = null, due = true;
+const pick = () => due ? { k: TURN[(turn ??= Math.random() < .5 ? 0 : 1) % 4], at: .34 + Math.random() * .3 } : null, seen = hit => { if (hit) turn++; due = !hit };
 const damage = (k, h) => k === 'cat' ? cl((h - 2.8) / 3) : k === 'build' ? cl((h - 3) / 3) : cl((h - 3) / 2.6);
 const J = Array.from({ length: 40 }, (_, i) => { const r = rnd(i * 7 + 3); r(); return [r(), r(), r(), r()] });
 /* 被破壞的卵窩：卵一顆一顆翻出來、破掉 */
@@ -70,5 +71,5 @@ const actor = (g, k, h, x, y, r, Z, W, H) => { const z = Z / 70, fade = 1 - ez((
   P.forEach(([q, dy, hat, cloth], i) => { const walk = h < 3 ? Math.sin(h * 9 + i) : 0; g.save(); g.translate(x + m * q, y + dy * z); g.rotate((m > 0 ? PI : 0) + (i ? .55 * m * ez((h - 3) / .6) : 0)); g.scale(z * 1.1, z * 1.1); person(g, walk, hat, cloth, !i && h < 4.4); g.restore() });
   /* 收著的傘：扛著走，插進卵窩後打開 */ const px = x + m * mix(P[0][0] - 24 * z, 6 * z, stab), py = y - 8 * z; g.save(); g.translate(px, py); if (open < 1) { g.save(); g.globalAlpha = fade * (1 - open); g.rotate(-.5 * m); g.scale(z * (1 - .45 * stab), z); g.fillStyle = '#8a4a3a'; g.strokeStyle = LN; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-34, 0); g.lineTo(-20, -5); g.lineTo(22, -3); g.lineTo(22, 3); g.lineTo(-20, 5); g.closePath(); g.fill(); g.stroke(); g.restore() } if (open > 0) { g.globalAlpha = fade * .93; parasol(g, 47 * z * open, .2 + h * .02) } g.restore() }
  g.restore() };
-window.ruinNest = { build, paint, wade, HARM, pick, nest, actor };
+window.ruinNest = { build, paint, wade, HARM, pick, seen, nest, actor };
 })();
