@@ -35,7 +35,7 @@ const egg = (id, stay, rest, W, H, still, make, watch) => { const a = document.g
 
 /* ── 橫越頁面的小海龜：和其他彩蛋一起排隊，每次都從左邊界外走進來 ── */
 { const a = document.getElementById('crawler'); if (a) { const me = { a, stay: calm ? STAY : Infinity, rest: 15, free: 0, t: 0, on: false, seen: false, draw() {} }; join(me, a.closest('.band'));
- a.addEventListener('animationend', e => { if (e.animationName !== 'crawl') return; hide(me); last = now }) } }
+ a.addEventListener('animationend', e => { if (e.animationName !== 'crawl') return; hide(me); last = now }); /* 災難頁面的走法由 ruin.js 控制，走完時通知 */ a.addEventListener('crawlend', () => { hide(me); last = now }) } }
 
 /* ── 關於研究室右下角：母龜撥沙、挖洞、產卵、覆沙 ── */
 egg('nester', 35, 25, 260, 230, 28, g => { const W = 260, H = 230;
