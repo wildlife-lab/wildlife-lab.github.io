@@ -4,7 +4,7 @@
 const a = document.getElementById('crawler'), band = a && a.closest('.band'); if (!a) return;
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, svg = a.querySelector('svg'), V = 16 /* 平常每秒走幾 px */;
 const css = document.createElement('style'); css.textContent = `#litter{position:absolute;left:0;top:0;width:100%;z-index:2;pointer-events:none;display:none}[data-look=ruin] #litter{display:block}[data-look=ruin] .crawler .trail{display:none}[data-look=ruin] .crawler,[data-look=ruin] .crawler svg,[data-look=ruin] .crawler svg g{animation:none!important}`; document.head.append(css);
-const cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.id = 'litter'; cv.setAttribute('aria-hidden', 'true'); band.prepend(cv);
+const cv = document.createElement('canvas'); let g = cv.getContext('2d'); cv.id = 'litter'; cv.setAttribute('aria-hidden', 'true'); band.prepend(cv);
 const limbs = [['.fa', 62, 35, -16, 24, 0], ['.fb', 62, 35, -16, 24, .5], ['.rb', 57, 76, 12, -14, 0], ['.ra', 57, 76, 12, -14, .5]].map(([s, x, y, p, q, o]) => ({ e: svg.querySelector(s), p, q, o }));
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = u => { u = cl(u); return u * u * (3 - 2 * u) }, mix = (p, q, u) => p + (q - p) * u;
 /* 固定的亂數：每次看到的垃圾都在同樣的位置、同樣的形狀 */
@@ -49,8 +49,8 @@ const bottle = (roll = 0) => { shadow(20, 7);
  const q = Math.sin(roll) * 3.6; shape(null, 'rgb(236 226 214/.55)', 1, () => { g.moveTo(-16, q); g.lineTo(-7, q); g.moveTo(5, q * .9); g.lineTo(12, q * .6) }); shape(null, 'rgb(240 228 214/.35)', .8, () => { g.moveTo(-14, -6); g.quadraticCurveTo(-13, 0, -14, 6); g.moveTo(-10.500, -6); g.quadraticCurveTo(-9.500, 0, -10.500, 6) });
  shape('rgb(96 116 132)', LN, .8, () => { g.rect(18, -3, 3.6, 6) }) };
 /* 漂流木：斜躺在路上的一段樹幹，上端粗而斷裂、下端漸細，帶著殘枝與木紋 */
-const log = (small) => { const q = small ? .66 : 1; g.save(); g.rotate(.3); g.scale(q, q); g.translate(-3, -8);
- g.fillStyle = 'rgb(0 0 0/.34)'; g.beginPath(); g.ellipse(6, 4, 13, 50, .04, 0, 7); g.fill();
+const log = (small, flat) => { const q = small ? .66 : 1; g.save(); g.rotate(.3); g.scale(q, q); g.translate(-3, -8);
+ if (!flat) { g.fillStyle = 'rgb(0 0 0/.34)'; g.beginPath(); g.ellipse(6, 4, 13, 50, .04, 0, 7); g.fill() }
  const wood = 'rgb(98 78 64)', edge = 'rgb(202 178 156/.55)';
  shape(wood, edge, 1, () => { g.moveTo(8, -14); g.quadraticCurveTo(17, -20, 25, -31); g.lineTo(28.500, -29); g.quadraticCurveTo(20, -14, 8, -3); g.closePath() });
  shape(wood, edge, 1, () => { g.moveTo(-8, 8); g.quadraticCurveTo(-15, 5, -19, -2); g.lineTo(-21.500, .5); g.quadraticCurveTo(-17, 12, -7, 17); g.closePath() });
@@ -69,6 +69,7 @@ const small = { cap: () => { shadow(3.500, 2); shape('rgb(98 122 138)', LN, .8, 
  twig: () => shape(null, 'rgb(132 106 86)', 2, () => { g.moveTo(-13, 2); g.quadraticCurveTo(-3, -2, 12, 1); g.moveTo(-1, -.500); g.lineTo(6, -6) }),
  shard: () => { shape('rgb(110 142 136/.6)', LN, .7, () => { g.moveTo(-5, -2); g.lineTo(1, -4); g.lineTo(5, 1); g.lineTo(-2, 4); g.closePath() }) },
  can: () => { shadow(8, 5); shape('rgb(128 120 114)', LN, .9, () => { g.moveTo(-7, -4.500); g.lineTo(0, -3.500); g.lineTo(7, -4.500); g.quadraticCurveTo(8.500, 0, 7, 4.500); g.lineTo(1, 3); g.lineTo(-7, 4.500); g.quadraticCurveTo(-8.500, 0, -7, -4.500) }); shape('rgb(134 74 58/.8)', null, 0, () => { g.moveTo(-3, -4); g.lineTo(3, -4); g.lineTo(3, 3.4); g.lineTo(-3, 3.6) }) } };
+/* 產卵小遊戲（ruin-nest.js）也用同一組垃圾，畫在它自己的畫布上 */ window.ruinLitter = { bottle, log, net, small, on: (c, f) => { const o = g; g = c; try { f() } finally { g = o } } };
 /* 足跡：和平常一樣的前肢弧與後肢短痕，沿著實際走過的路；掙扎的地方多幾道亂痕 */
 const track = (s, k) => put(s.x, s.y, s.r, () => { g.globalAlpha = k; shape(null, '#b8a68c', 1.3, () => { g.moveTo(-8, -12); g.quadraticCurveTo(-3, -11, -1, -6); g.moveTo(3, 12); g.quadraticCurveTo(8, 11, 10, 6); if (!s.scuff) { g.moveTo(-4, -3.500); g.lineTo(0, -2.500); g.moveTo(7, 3.500); g.lineTo(10, 2.500) } }); if (s.scuff) shape(null, '#b8a68c', 1, () => { g.arc(0, 0, 17, 2.1, 3); g.moveTo(-6, -14); g.arc(0, 0, 15, 4, 4.8) }) });
 const fit = () => { const w = band.clientWidth; if (!w) return; const pt = parseFloat(getComputedStyle(band).paddingTop), dpr = Math.min(devicePixelRatio || 1, 2); const h = Math.round(pt + 16); if (w === W && h === H && cv.width === Math.round(w * dpr)) return; const same = w === W; W = w; H = h; Y = pt / 2; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0); const k = total ? t / total : 0; build(); if (!same) { t = k * total; steps = [] } };

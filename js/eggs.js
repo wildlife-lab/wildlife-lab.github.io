@@ -88,15 +88,15 @@ return (s, o = {}) => { const al = o.al ?? fade(s, 0, STAY, 1.4), knock = s > 4 
  g.restore() } });
 
 /* ── 關於研究室：五隻阿根廷魷從左邊游進來，在標題下方轉一個彎，再從左下角游回去 ── */
-egg('squidder', 40, 20, 220, 220, 15, (g, a) => { const band = a.closest('.band'), R = 110; let P, L, BW, BH, k;
+egg('squidder', 40, 20, 220, 220, 15, (g, a) => { const band = a.closest('.band'), R = 110; let P, L, BW, BH, k, HB;
 /* 路線依版面大小計算；手機沒有這塊空白，改走標題右邊，從右邊進出 */
-const route = () => { const b = band.getBoundingClientRect(), h = band.querySelector('h2').lastElementChild.getBoundingClientRect(), q = band.querySelector('.in>div').getBoundingClientRect(), hb = h.bottom - b.top, x = q.left - b.left; BW = b.width; BH = b.height; k = x < 100 ? .62 : .75; 
+const route = () => { const b = band.getBoundingClientRect(), h = band.querySelector('h2').lastElementChild.getBoundingClientRect(), q = band.querySelector('.in>div').getBoundingClientRect(), hb = h.bottom - b.top, x = q.left - b.left; BW = b.width; BH = b.height; HB = hb; k = x < 100 ? .62 : .75; 
  P = spline(x < 100 ? [[BW + 45, hb - 40], [BW * .78, hb - 41], [BW * .56, hb - 34], [BW * .52, hb - 10], [BW * .62, hb + 4], [BW * .8, hb + 6], [BW + 95, hb + 5]] : [[-70, hb + 46], [x * .2, hb + 62], [x * .4, hb + (BH - hb) * .24], [x * .4, hb + (BH - hb) * .42], [x * .2, hb + (BH - hb) * .57], [-130, hb + (BH - hb) * .6]]); L = measure(P) };
 new ResizeObserver(route).observe(band); route();
 const school = [[0, 0], [28, 19], [38, -17], [66, 5], [92, -13]]; /* 落後的距離與左右的位置 */
-return s => { const T = L[L.length - 1], D = s / STAY * T, [cx, cy] = at(P, L, (D - 55 * k) / T); a.style.transform = `translate(${cx - 55}px,${cy - 45}px)`; g.save(); g.translate(R - cx, R - cy); g.beginPath(); g.rect(0, 0, BW, BH); g.clip();
- school.forEach(([d, w], i) => { const beat = s * 2.4 + i * 1.3, [x, y, r] = at(P, L, (D - d * k + Math.sin(beat - 1) * 2.5) / T), o = (w + Math.sin(s * .7 + i * 2) * 3) * k; drawSquid(g, x - Math.sin(r) * o, y + Math.cos(r) * o, r + Math.sin(s * .9 + i) * .08, (44 - i % 3 * 4) * k, beat, .9) });
- g.restore() } }, '.band');
+return (s, o0 = {}) => { const T = L[L.length - 1], D = s / STAY * T, [cx, cy] = at(P, L, (D - 55 * k) / T); a.style.transform = `translate(${cx - 55}px,${cy - 45}px)`; g.save(); g.translate(R - cx, R - cy); g.beginPath(); g.rect(0, 0, BW, BH); g.clip(); /* 災難頁面在路上加東西：at2(距離) 是路線上的位置，bend 改變每一隻的走法 */ const X = o0.under && { T, D, k, hb: HB, W: BW, at2: v => at(P, L, v / T) }; if (X) o0.under(X);
+ school.forEach(([d, w], i) => { if (X) { const beat = s * 2.4 + i * 1.3, q = o0.bend(X, i, D - d * k + Math.sin(beat - 1) * 2.5, (w + Math.sin(s * .7 + i * 2) * 3) * k), [x, y, r] = X.at2(q.d); return drawSquid(g, x - Math.sin(r) * q.o, y + Math.cos(r) * q.o, r + q.r, (44 - i % 3 * 4) * k, beat * q.fast, .9 * q.al) } const beat = s * 2.4 + i * 1.3, [x, y, r] = at(P, L, (D - d * k + Math.sin(beat - 1) * 2.5) / T), o = (w + Math.sin(s * .7 + i * 2) * 3) * k; drawSquid(g, x - Math.sin(r) * o, y + Math.cos(r) * o, r + Math.sin(s * .9 + i) * .08, (44 - i % 3 * 4) * k, beat, .9) });
+ if (X) o0.over(X); g.restore() } }, '.band');
 
 /* ── 真實比例右上角：劃開一隻阿根廷魷，看看胃裡有什麼 ── */
 egg('dissector', 25, 15, 150, 92, 38, g => { /* 顏色壓低成同一組褐灰與沙色，和游泳的魷魚群同一個色系；食物不另外上色 */
