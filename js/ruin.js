@@ -3,7 +3,7 @@
 (() => {
 const a = document.getElementById('crawler'), band = a && a.closest('.band'); if (!a) return;
 const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, svg = a.querySelector('svg'), V = 16 /* 平常每秒走幾 px */;
-const css = document.createElement('style'); css.textContent = `#litter{position:absolute;left:0;top:0;width:100%;z-index:2;pointer-events:none;display:none}[data-look=ruin] #litter{display:block}[data-look=ruin] .crawler .trail{display:none}[data-look=ruin] .crawler,[data-look=ruin] .crawler svg,[data-look=ruin] .crawler svg g{animation:none!important}`; document.head.append(css);
+const css = document.createElement('style'); css.textContent = `#litter{position:absolute;left:0;top:0;width:100%;z-index:2;pointer-events:none;display:none}[data-look=ruin] #litter{display:block}[data-look=ruin] .crawler .trail{display:none}[data-look=ruin] .crawler svg,[data-look=ruin] .crawler svg g{animation:none!important}`; document.head.append(css);
 const cv = document.createElement('canvas'); let g = cv.getContext('2d'); cv.id = 'litter'; cv.setAttribute('aria-hidden', 'true'); band.prepend(cv);
 const limbs = [['.fa', 62, 35, -16, 24, 0], ['.fb', 62, 35, -16, 24, .5], ['.rb', 57, 76, 12, -14, 0], ['.ra', 57, 76, 12, -14, .5]].map(([s, x, y, p, q, o]) => ({ e: svg.querySelector(s), p, q, o }));
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = u => { u = cl(u); return u * u * (3 - 2 * u) }, mix = (p, q, u) => p + (q - p) * u;
@@ -24,7 +24,7 @@ const build = () => { const small = W < 700, B = W * (small ? .24 : .22), L = W 
  add(push / 7, (u, o, p, b) => { const h = u + Math.sin(u * push / 7 * 4.5) * .012; o.gait = 1.5; o.amp = 1.15; o.x = p.x + push * h; o.b.x = b.x + push * h; o.b.r = b.r + Math.sin(u * 9) * 5; o.b.roll = u * push / 6; o.r = Math.sin(u * push / 7 * 2.4) * 5 });
  add(2.6, (u, o, p, b) => { const e = ez(u); o.gait = 1.2; o.x = p.x + 24 * u; o.y = -5 * e; o.r = -8 * Math.sin(u * Math.PI); o.b.x = b.x + 17 * e; o.b.y = b.y + (small ? 17 : 27) * e; o.b.r = b.r - 58 * e; o.b.roll = (b.roll || 0) + e * 4 });
  /* 2 漂流木：正面過不去，停下來喘，再試，最後退後、繞到細的那一端爬過去 */
- walk(L - 37); fight(4.2, 4); rest(1.8); fight(3.6, 7); rest(1.2);
+ walk(L - 37); fight(4.2, 4); rest(small ? .8 : 1.8); if (!small) { fight(3.6, 7); rest(1.2) }
  add(2.6, (u, o, p) => { o.gait = -.9; o.x = p.x - 15 * ez(u); o.r = 42 * ez(u) });
  add(3.4, (u, o, p) => { o.x = p.x + 12 * u; o.y = mix(p.y, dy, ez(u)); o.r = mix(42, 6, ez(u * 1.1 - .1)) });
  add(7.5, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 1.6; o.amp = 1.2; o.x = p.x + 68 * (u + Math.sin(u * 22) * .012); o.r = p.r + Math.sin(u * 19) * 6 * k - 6 * u; o.lift = k });
@@ -86,18 +86,20 @@ const wrap = document.createElement('canvas'), wg = wrap.getContext('2d'); wrap.
 const cords = o => { wg.setTransform(2, 0, 0, 2, 80, 80); wg.clearRect(-40, -40, 80, 80); if (o.n.on < .02) return; wg.save(); wg.rotate(o.r * Math.PI / 180); wg.globalAlpha = o.n.on; wg.lineCap = 'round'; wg.beginPath(); wg.ellipse(0, 0, 21, 19, 0, 0, 7); wg.clip(); const j = Math.sin(t * 13) * o.gait * .5;
  wg.strokeStyle = 'rgb(150 182 162/.9)'; wg.lineWidth = .8; wg.beginPath(); for (let i = -3; i <= 3; i++) { wg.moveTo(i * 6 - 9 + j, -15); wg.quadraticCurveTo(i * 6 + 1, -1 + j, i * 6 + 5 - j, 15); wg.moveTo(i * 6 + 7 + j, -15); wg.quadraticCurveTo(i * 6 - 1, 1 - j, i * 6 - 9, 15) } wg.stroke();
  wg.strokeStyle = 'rgb(172 196 174/.95)'; wg.lineWidth = 1.5; wg.beginPath(); wg.moveTo(12 + j, -19); wg.quadraticCurveTo(17, 0, 10 - j, 19); wg.moveTo(-16, -13); wg.quadraticCurveTo(-2, -20 + j, 13, -14); wg.stroke(); wg.restore() };
-const move = o => { a.style.transform = `translateX(${(o.x + 36).toFixed(2)}px) translateY(${o.y.toFixed(2)}px)`; svg.style.transform = `rotate(${(o.r + Math.sin(phase * 6.283) * 3 * Math.min(1, Math.abs(o.gait))).toFixed(2)}deg) scale(${(1 + o.lift * .07).toFixed(3)})`;
+const move = o => { a.style.setProperty('transform', `translateX(${(o.x + 36).toFixed(2)}px) translateY(${o.y.toFixed(2)}px)`, 'important') /* 蓋過 crawl 動畫的位置，但動畫繼續計時 */; svg.style.transform = `rotate(${(o.r + Math.sin(phase * 6.283) * 3 * Math.min(1, Math.abs(o.gait))).toFixed(2)}deg) scale(${(1 + o.lift * .07).toFixed(3)})`;
  for (const l of limbs) { const m = (l.p + l.q) / 2, h = (l.p - l.q) / 2; l.e.style.transform = `rotate(${(m + h * Math.cos((phase + l.o) * 6.283) * o.amp).toFixed(1)}deg)` } cords(o) };
-const clear = () => { a.style.transform = svg.style.transform = ''; for (const l of limbs) l.e.style.transform = '' };
+const clear = () => { a.style.removeProperty('transform'); svg.style.transform = ''; for (const l of limbs) l.e.style.transform = '' };
 const ruin = () => root.dataset.look === 'ruin', home = () => document.body.classList.contains('home') && !document.hidden;
 const begin = () => { t = 0; phase = 0; steps = []; far = 0; pose = null };
 let was = true;
 const advance = d => { const gone = a.classList.contains('gone'); if (gone) { if (!was) begin(); was = true; return } if (was) { begin(); was = false } if (a.matches(':hover,:focus-visible')) return;
- t += d; const o = state(), q = pose || o; phase += d / 1.4 * o.gait; const m = Math.hypot(o.x - q.x, o.y - q.y); far += m; pose = o; const l = steps[steps.length - 1];
- if (!l || far - l.at >= 21) steps.push({ x: o.x - 6, y: o.y, r: o.r, at: far, scuff: o.gait > 1.8 }); if (steps.length > 40) steps.shift();
- if (t >= total) a.dispatchEvent(new Event('crawlend')) };
+ /* 三種配色共用同一個時鐘：平常那段 crawl 動畫走到幾成，這裡的劇本就演到幾成，所以同時出現、同時走完，切換配色也接得上 */
+ const c = a.getAnimations().find(x => x.animationName === 'crawl'), k = c?.effect.getComputedTiming().progress; if (k == null) return; const to = k * total; if (to < t - 1) { t = 0; steps = []; far = 0; pose = null } const n = Math.max(1, Math.ceil((to - t) / .2)), dt = (to - t) / n; for (let i = 0; i < n; i++) play(dt, i > n - 9 ? d / Math.min(n, 9) : 0) };
+/* 演一小步：d 是劇本的秒數，real 是實際經過的秒數（划水的快慢用它算，不會因為趕進度而變得太快） */
+const play = (d, real) => { t += d; const o = state(), q = pose || o; phase += real / 1.4 * o.gait; const m = Math.hypot(o.x - q.x, o.y - q.y); far += m; pose = o; const l = steps[steps.length - 1];
+ if (!l || far - l.at >= 21) steps.push({ x: o.x - 6, y: o.y, r: o.r, at: far, scuff: o.gait > 1.8 }); if (steps.length > 40) steps.shift() };
 const loop = n => { if (!ruin() || !home()) { on = false; if (!ruin()) { clear(); was = true } return } const d = Math.min(.1, (n - prev) / 1000); prev = n; fit(); if (W) { advance(d); if (seen) { draw(!was); if (pose && !was) move(pose) } } requestAnimationFrame(loop) };
 const wake = () => { if (!ruin()) return; if (calm) { begin(); draw(false); return } if (on || !home()) return; on = true; prev = performance.now(); requestAnimationFrame(loop) };
 new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting }).observe(cv); new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['data-look'] }); new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', wake); if (calm) addEventListener('resize', wake);
-/* 檢查用：跳到第幾秒 */ window.ruinCrawl = { get total() { return total }, seek(s) { fit(); was = false; begin(); a.classList.remove('gone'); do advance(1 / 30); while (t < s); draw(true); move(pose) }, get plan() { return plan.map(p => +p.t0.toFixed(1)) } };
+/* 檢查用：跳到第幾秒 */ window.ruinCrawl = { get total() { return total }, seek(s) { fit(); was = false; begin(); a.classList.remove('gone'); do play(1 / 30, 1 / 30); while (t < s); draw(true); move(pose) }, get plan() { return plan.map(p => +p.t0.toFixed(1)) } };
 wake() })();
