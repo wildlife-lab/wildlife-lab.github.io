@@ -9,7 +9,7 @@ const limbs = [['.fa', 62, 35, -16, 24, 0], ['.fb', 62, 35, -16, 24, .5], ['.rb'
 const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ez = u => { u = cl(u); return u * u * (3 - 2 * u) }, mix = (p, q, u) => p + (q - p) * u;
 /* 固定的亂數：每次看到的垃圾都在同樣的位置、同樣的形狀 */
 const seed = n => () => { n = (n * 16807) % 2147483647; return n / 2147483647 };
-let W = 0, H = 0, Y = 0, plan = [], total = 0, t = 0, pose = null, steps = [], far = 0, on = false, seen = false, prev = 0;
+let W = 0, H = 0, Y = 0, plan = [], total = 0, t = 0, pose = null, bits = [], steps = [], far = 0, on = false, seen = false, prev = 0;
 /* ── 劇本：一段一段接起來，每段有秒數與這段時間的姿勢 ──
    x、y 是海龜中心（y 以路線為 0），r 是朝向（度，0 是向右），gait 是划動快慢，amp 是划動幅度；n 是漁網的狀態 */
 const build = () => { const small = W < 700, L = W * .52, N = W * (small ? .8 : .78), dy = small ? 11 : 17, drag = small ? 22 : 54; plan = []; total = 0;
@@ -31,6 +31,7 @@ const build = () => { const small = W < 700, L = W * .52, N = W * (small ? .8 : 
  add(3, (u, o, p) => { const k = Math.sin(u * Math.PI); o.gait = 2.2; o.amp = 1.25; o.x = p.x + 26 * ez(u * 1.3 - .3); o.r = Math.sin(u * 20) * 9 * k; o.n.x = p.x - 5 * ez(u); o.n.k = 1 - .35 * ez(u); o.n.on = 1 - ez(u * 1.5 - .4) });
  walk(W + 40);
  function nt0(x) { return x }
+ /* 路線旁的小垃圾：離海龜遠遠的，不影響牠怎麼走；[種類, x, y, 方向, 大小] */ bits = small ? [['bag', W * .41, H - Y - 11, 14, .56], ['lamp', W * .94, H - Y - 9, -165, .55]] : [['bag', W * .13, 17 - Y, 12, .8], ['bottle', W * .335, H - Y - 12, -24, .72], ['foam', W * .635, 14 - Y, 18, .9], ['lamp', W * .905, 15 - Y, -152, .76]];
  build.L = L; build.small = small };
 /* ── 畫垃圾：低彩度，像被海水和沙磨過 ── */
 const LN = 'rgb(214 196 180/.62)';
@@ -63,6 +64,10 @@ const small = { cap: () => { shadow(3.500, 2); shape('rgb(98 122 138)', LN, .8, 
  twig: () => shape(null, 'rgb(132 106 86)', 2, () => { g.moveTo(-13, 2); g.quadraticCurveTo(-3, -2, 12, 1); g.moveTo(-1, -.500); g.lineTo(6, -6) }),
  shard: () => { shape('rgb(110 142 136/.6)', LN, .7, () => { g.moveTo(-5, -2); g.lineTo(1, -4); g.lineTo(5, 1); g.lineTo(-2, 4); g.closePath() }) },
  can: () => { shadow(8, 5); shape('rgb(128 120 114)', LN, .9, () => { g.moveTo(-7, -4.500); g.lineTo(0, -3.500); g.lineTo(7, -4.500); g.quadraticCurveTo(8.500, 0, 7, 4.500); g.lineTo(1, 3); g.lineTo(-7, 4.500); g.quadraticCurveTo(-8.500, 0, -7, -4.500) }); shape('rgb(134 74 58/.8)', null, 0, () => { g.moveTo(-3, -4); g.lineTo(3, -4); g.lineTo(3, 3.4); g.lineTo(-3, 3.6) }) } };
+/* 塑膠袋與捕魚用的集魚燈（玻璃燈泡、金屬燈座、一截電線） */
+const bag = () => { shadow(13, 8); shape('rgb(196 200 194/.42)', LN, .9, () => { g.moveTo(-9, -15); g.quadraticCurveTo(-7, -17, -5, -15); g.quadraticCurveTo(-5, -7, 0, -6); g.quadraticCurveTo(5, -7, 5, -15); g.quadraticCurveTo(7, -17, 9, -15); g.quadraticCurveTo(8, -7, 11, -1); g.quadraticCurveTo(14, 8, 9, 13); g.quadraticCurveTo(0, 16, -10, 13); g.quadraticCurveTo(-14, 7, -11, -1); g.quadraticCurveTo(-8, -7, -9, -15) }); shape(null, 'rgb(236 226 214/.4)', .7, () => { g.moveTo(-6, -2); g.quadraticCurveTo(-3, 5, -6, 11); g.moveTo(6, -2); g.quadraticCurveTo(3, 5, 5, 11); g.moveTo(-1, -1); g.lineTo(0, 6) }) };
+const lamp = () => { shadow(17, 7); shape(null, 'rgb(74 70 68)', 1.6, () => { g.moveTo(-15, 0); g.bezierCurveTo(-24, -1, -21, 8, -29, 5) }); shape('rgb(172 178 160/.42)', LN, 1, () => { g.moveTo(-5, -4); g.bezierCurveTo(0, -5, 2, -9.500, 9, -9.500); g.bezierCurveTo(21, -9.500, 21, 9.500, 9, 9.500); g.bezierCurveTo(2, 9.500, 0, 5, -5, 4); g.closePath() }); shape('rgb(118 110 100)', LN, .9, () => g.rect(-15, -4.500, 10, 9)); shape(null, 'rgb(40 36 34/.75)', .9, () => { for (const x of [-12.500, -10, -7.500]) { g.moveTo(x, -4.500); g.lineTo(x, 4.500) } }); shape(null, 'rgb(196 160 104/.85)', 1, () => { g.moveTo(-5, -1.500); g.lineTo(6, -2.500); g.lineTo(8, 2.500); g.lineTo(10, -2.500); g.lineTo(12, 2.500); g.moveTo(-5, 1.500); g.lineTo(5, 3) }); shape(null, 'rgb(240 232 214/.5)', 1, () => { g.moveTo(5, -7); g.quadraticCurveTo(13, -8, 15.500, -2) }) };
+const SIDE = { bag, bottle, foam: small.foam, lamp };
 /* 產卵小遊戲（ruin-nest.js）也用同一組垃圾，畫在它自己的畫布上 */ window.ruinLitter = { bottle, log, net, small, on: (c, f) => { const o = g; g = c; try { f() } finally { g = o } } };
 /* 足跡：和平常一樣的前肢弧與後肢短痕，沿著實際走過的路；掙扎的地方多幾道亂痕 */
 const track = (s, k) => put(s.x, s.y, s.r, () => { g.globalAlpha = k; shape(null, '#b8a68c', 1.3, () => { g.moveTo(-8, -12); g.quadraticCurveTo(-3, -11, -1, -6); g.moveTo(3, 12); g.quadraticCurveTo(8, 11, 10, 6); if (!s.scuff) { g.moveTo(-4, -3.500); g.lineTo(0, -2.500); g.moveTo(7, 3.500); g.lineTo(10, 2.500) } }); if (s.scuff) shape(null, '#b8a68c', 1, () => { g.arc(0, 0, 17, 2.1, 3); g.moveTo(-6, -14); g.arc(0, 0, 15, 4, 4.8) }) });
@@ -70,6 +75,7 @@ const fit = () => { const w = band.clientWidth; if (!w) return; const pt = parse
 const state = () => { const p = plan.find(p => t < p.t0 + p.d) || plan[plan.length - 1]; return p.at(cl((t - p.t0) / p.d)) };
 let phase = 0;
 const draw = live => { fit(); if (!W) return; g.clearRect(0, 0, W, H); const o = pose || plan[0].at(0);
+ for (const [k, x, y, r, z] of bits) put(x, y, r, SIDE[k], z);
  if (live) for (const s of steps) { const k = .55 * cl(1 - (far - s.at) / 250); if (k > 0) track(s, k) }
  const jig = live && o.n.on ? o.gait * Math.sin(t * 13) * o.n.on * .6 : 0;
  put(o.n.x, o.n.y, 0, () => net(o.n, 0, jig, false)); put(build.L, 0, 0, () => log(build.small));
@@ -94,5 +100,5 @@ const play = (d, real) => { t += d; const o = state(), q = pose || o; phase += r
 const loop = n => { if (!ruin() || !home()) { on = false; if (!ruin()) { clear(); was = true } return } const d = Math.min(.1, (n - prev) / 1000); prev = n; fit(); if (W) { advance(d); if (seen) { draw(!was); if (pose && !was) move(pose) } } requestAnimationFrame(loop) };
 const wake = () => { if (!ruin()) return; if (calm) { begin(); draw(false); return } if (on || !home()) return; on = true; prev = performance.now(); requestAnimationFrame(loop) };
 new IntersectionObserver(l => { seen = l[l.length - 1].isIntersecting }).observe(cv); new MutationObserver(wake).observe(root, { attributes: true, attributeFilter: ['data-look'] }); new MutationObserver(wake).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', wake); if (calm) addEventListener('resize', wake);
-/* 檢查用：跳到第幾秒 */ window.ruinCrawl = { get total() { return total }, seek(s) { fit(); was = false; begin(); a.classList.remove('gone'); do play(1 / 30, 1 / 30); while (t < s); draw(true); move(pose) }, get plan() { return plan.map(p => +p.t0.toFixed(1)) } };
+/* 檢查用：跳到第幾秒 */ window.ruinCrawl = { get size() { return [W, H, Y, bits.map(b => b.slice(0, 3))] }, get y() { return plan.reduce((m, p) => { for (let u = 0; u <= 1; u += .05) { const o = p.at(u); for (const b of bits) m = Math.min(m, Math.hypot(o.x - b[1], o.y - b[2])) } return m }, 999) }, get total() { return total }, seek(s) { fit(); was = false; begin(); a.classList.remove('gone'); do play(1 / 30, 1 / 30); while (t < s); draw(true); move(pose) }, get plan() { return plan.map(p => +p.t0.toFixed(1)) } };
 wake() })();
